@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Öğrenci Takip Sistemi</title>
+<style>
+:root{
+  --bg:#eef2f9; --card:#fff; --ink:#16202f; --muted:#6b7789; --line:#e2e8f2;
+  --brand:#1f6feb; --brand-soft:#e8f0fe;
+  --ok:#16a34a; --ok-soft:#e7f7ee;
+  --warn:#d97706; --warn-soft:#fdf3e3;
+  --bad:#dc2626; --bad-soft:#fdeaea;
+  --grey:#64748b; --grey-soft:#eef1f6;
+  --r:14px;
+}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;margin:0}
+h1,h2,h3,h4{margin:0 0 8px}
+
+#loginScreen{position:fixed;inset:0;z-index:1000;background:linear-gradient(135deg,#12306b,#1f6feb);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#loginScreen.hidden{display:none}
+.login-card{background:#fff;border-radius:18px;padding:32px 28px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+.login-card .logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#12306b,#1f6feb);color:#fff;display:grid;place-items:center;font-size:34px;margin:0 auto 16px}
+.login-card h2{font-size:17px;margin-bottom:4px;line-height:1.3}
+.login-card .sub{font-size:13px;color:var(--muted);margin-bottom:22px;font-weight:600}
+.login-card .fld{text-align:left;margin-bottom:14px}
+.login-card select,.login-card input{font-size:15px;padding:11px 13px;font-weight:600;width:100%;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;color:var(--ink);outline:none}
+.login-card select:focus,.login-card input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.login-card button{width:100%;padding:12px;font-size:14px;font-weight:700;border-radius:11px;background:var(--brand);color:#fff;border:0;cursor:pointer;margin-top:6px}
+.login-card button:hover{background:#1a5fcc}
+.login-card .divider{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--muted);font-size:11px;letter-spacing:1px}
+.login-card .divider::before,.login-card .divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.login-card .info{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+.login-card .info b{color:var(--brand)}
+
+header.topbar{background:linear-gradient(135deg,#12306b,#1f6feb);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 2px 14px rgba(18,48,107,.25)}
+header.topbar .brand{display:flex;align-items:center;gap:12px}
+header.topbar .logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+header.topbar h1{font-size:14.5px;font-weight:800;margin:0;letter-spacing:.3px;line-height:1.2}
+header.topbar .subtitle{font-size:12.5px;font-weight:600;margin-top:2px;opacity:.92;letter-spacing:.5px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top-actions button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:600}
+.top-actions button:hover{background:rgba(255,255,255,.28)}
+.top-actions button.share{background:rgba(255,255,255,.28);border-color:#fff}
+.user-badge{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);font-size:12.5px;font-weight:700}
+.user-badge .role{font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.9);color:var(--brand);font-weight:800;letter-spacing:.3px}
+.user-badge .role.admin{background:#fbbf24;color:#78350f}
+.user-badge button{background:rgba(0,0,0,.18);border:0;color:#fff;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:600}
+.user-badge button:hover{background:rgba(0,0,0,.35)}
+
+nav.tabs{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap;position:sticky;top:0;z-index:30;backdrop-filter:blur(6px)}
+nav.tabs button{border:1px solid transparent;background:rgba(255,255,255,.6);padding:9px 16px;border-radius:11px 11px 0 0;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+nav.tabs button.active{background:var(--card);color:var(--brand);border-color:var(--line);border-bottom-color:var(--card)}
+nav.tabs button:hover:not(.active){color:var(--ink)}
+main{padding:14px 20px 60px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(16,32,64,.05)}
+.card h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.card .hint{font-size:12px;color:var(--muted)}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select,textarea{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe;color:var(--ink);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
+button.btn:hover{background:var(--grey-soft)}
+button.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.btn.primary:hover{background:#1a5fcc}
+button.btn.danger{color:var(--bad);border-color:#f6c9c9}
+button.btn.danger:hover{background:var(--bad-soft)}
+button.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}
+button.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.tbl th{background:#f5f8fe;text-align:left;padding:9px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;white-space:nowrap}
+table.tbl th .th-hint{display:block;font-size:9.5px;font-weight:500;text-transform:none;letter-spacing:0;margin-top:4px;color:#8892a3;white-space:normal;line-height:1.45}
+table.tbl td{padding:7px 10px;border-bottom:1px solid #f0f3f9;vertical-align:middle}
+table.tbl tbody tr:hover{background:#fafcff}
+table.tbl tbody tr:last-child td{border-bottom:0}
+td.num{color:var(--muted);font-size:12px;width:38px}
+td.name{white-space:nowrap;min-width:170px}
+td.name b{font-weight:700}
+.seg{display:inline-flex;background:#f1f4fa;border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 9px;border-radius:7px;cursor:pointer;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:26px}
+.seg button:hover{background:#e4eaf5}
+.seg button.on.ok{background:var(--ok);color:#fff}
+.seg button.on.warn{background:var(--warn);color:#fff}
+.seg button.on.bad{background:var(--bad);color:#fff}
+.seg button.on.grey{background:var(--grey);color:#fff}
+input.note{min-width:170px;font-size:12.5px;padding:6px 9px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 3px rgba(16,32,64,.05)}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.stat .v{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+.stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+.bar{height:9px;border-radius:6px;background:#eaeff8;overflow:hidden;min-width:90px}
+.bar > i{display:block;height:100%;border-radius:6px;background:var(--brand)}
+.bar.g > i{background:var(--ok)}
+.bar.o > i{background:var(--warn)}
+.bar.r > i{background:var(--bad)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.grey{background:var(--grey-soft);color:var(--grey)}
+.pill.brand{background:var(--brand-soft);color:var(--brand)}
+.pill.admin{background:#fef3c7;color:#92400e;border:1px solid #fbbf24}
+.warn-box{background:var(--bad-soft);border-left:4px solid var(--bad);padding:10px 14px;border-radius:8px;margin-top:10px}
+.warn-box .ttl{font-weight:700;color:var(--bad);margin-bottom:6px;font-size:13px}
+.warn-list{list-style:none;padding:0;margin:0;font-size:12.5px}
+.warn-list li{padding:5px 0;border-bottom:1px dashed #f0cdcd}
+.warn-list li:last-child{border-bottom:0}
+#modalRoot{display:none}
+#modalRoot.open{display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,45,.55);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:28px 14px;overflow:auto}
+.modal-card{background:#fff;border-radius:16px;max-width:1100px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:18px 20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:16px}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:13px}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:var(--brand-soft)!important}
+.sub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.sub-stat{background:#f8fafe;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sub-stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+.sub-stat .v{font-size:20px;font-weight:800;margin-top:3px}
+@media print{
+  body.printing header.topbar,body.printing nav.tabs,body.printing #app{display:none!important}
+  body.printing #modalRoot{display:block!important;position:static}
+  body.printing .modal-bg{position:static;background:#fff;padding:0;overflow:visible}
+  body.printing .modal-card{box-shadow:none;border:0;max-width:none;padding:0}
+  body.printing .no-print{display:none!important}
+  body.printing table.tbl th{background:#eee!important;color:#000}
+  body.printing .seg button.on{color:#000!important;background:#ddd!important}
+  body.printing .pill{background:#eee!important;color:#000!important;border:1px solid #999}
+  body.printing .warn-box{border:1px solid #dc2626!important}
+}
+@media (max-width:720px){
+  table.tbl{font-size:12px}
+  .seg button{padding:4px 6px;font-size:10.5px;min-width:22px}
+  header.topbar h1{font-size:12px}
+  header.topbar .subtitle{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">🎓</div>
+    <h2>ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</h2>
+    <div class="sub">Öğrenci Takip Sistemi</div>
+
+    <div class="fld">
+      <label style="font-size:12px;font-weight:700;color:#6b7789;margin-bottom:5px;display:block">KULLANICI SEÇ</label>
+      <select id="loginSelect"></select>
+    </div>
+    <button id="btnLoginSelect">👤 Seçili Kullanıcıyla Giriş Yap</button>
+
+    <div class="divider">VEYA</div>
+
+    <div class="fld">
+      <label style="font-size:12px;font-weight:700;color:#6b7789;margin-bottom:5px;display:block">KENDİ ADINIZI YAZIN</label>
+      <input id="loginInput" placeholder="Örn: ALİ ALTINTAŞ">
+    </div>
+    <button id="btnLoginInput" style="background:#475569">✍️ Yazdığım İsimle Giriş Yap</button>
+
+    <div class="info">👑 Yönetim: <b>ENGİN EREN</b><br><span style="font-size:11px;opacity:.8">Listede otomatik seçilidir</span></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🎓</div>
+    <div>
+      <h1>ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</h1>
+      <div class="subtitle">Öğrenci Takip Sistemi</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="user-badge" id="userBadge">
+      <span id="userName">—</span>
+      <span class="role" id="userRole">Öğretmen</span>
+      <button id="btnLogout">Çıkış</button>
+    </div>
+    <button id="btnBackup">💾 Tam Yedek</button>
+    <button id="btnRestore">📂 Yedek Yükle</button>
+    <button id="btnExportShare" class="share">📤 Paylaşım</button>
+    <button id="btnImportShare" class="share">📥 İçe Aktar</button>
+    <input type="file" id="fileRestore" accept="application/json" hidden>
+    <input type="file" id="fileShareImport" accept="application/json" hidden>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="dashboard" class="active">📊 İstatistik</button>
+  <button data-view="form">📝 Ders Takip Formu</button>
+  <button data-view="archive">🗂️ Arşiv</button>
+  <button data-view="students">👥 Öğrenciler</button>
+  <button data-view="teachers">👨‍🏫 Öğretmenler</button>
+  <button data-view="courses">📚 Dersler</button>
+  <button data-view="reports">📄 Raporlar</button>
+</nav>
+
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>
+/* =====================================================================
+   1) SABİTLER
+   ===================================================================== */
+const ADMIN_NAME = 'ENGİN EREN';
+const ADMIN_KEY  = 'engineren';
+const ROLE_ADMIN = 'admin';       // "Yönetim" rolü
+const ROLE_TEACHER = 'teacher';   // "Öğretmen" rolü
+const SESSION_KEY = 'talgar_session_v3';
+const STORAGE_KEY = 'talgar_ders_takip_v3';
+const ABSENCE_LIMIT = 5;
+const MATERIAL_LIMIT = 3;
+
+/* =====================================================================
+   2) YARDIMCILAR
+   ===================================================================== */
+const OPT = {
+  devam:   [['var','Var','ok'],['gec','Geç','warn'],['yok','Yok','bad'],['izinli','İzinli','grey']],
+  arac:    [['tam','Tam','ok'],['eksik','Eksik','warn'],['yok','Yok','bad']],
+  odev:    [['yapildi','Yapıldı','ok'],['kismi','Kısmi','warn'],['yapilmadi','Yapılmadı','bad']],
+  katilim: [['yuksek','Yüksek','ok'],['orta','Orta','warn'],['dusuk','Düşük','bad']]
+};
+const SCORE = {
+  devam:{var:1,gec:0.5,yok:0},
+  arac:{tam:1,eksik:0.5,yok:0},
+  odev:{yapildi:1,kismi:0.5,yapilmadi:0},
+  katilim:{yuksek:3,orta:2,dusuk:1}
+};
+const LABEL = {};
+for(const f in OPT) LABEL[f] = Object.fromEntries(OPT[f].map(o=>[o[0],o[1]]));
+const SHORT = {
+  devam:  {var:'V', gec:'G', yok:'Y', izinli:'İ'},
+  arac:   {tam:'T', eksik:'E', yok:'Y'},
+  odev:   {yapildi:'Y', kismi:'K', yapilmadi:'N'},
+  katilim:{yuksek:'Y', orta:'O', dusuk:'D'}
+};
+
+const uid = () => 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const fmtDate = s => { if(!s) return '—'; const p=s.split('-'); return p.length===3 ? p[2]+'.'+p[1]+'.'+p[0] : s; };
+const pct = v => v==null ? '—' : Math.round(v)+'%';
+const barTone = v => v==null ? 'g' : v>=85 ? 'g' : v>=60 ? 'o' : 'r';
+const normKey = s => String(s==null ? '' : s).toLowerCase().trim();
+const userKey = s => String(s||'').toLowerCase().replace(/\s+/g,'').trim();
+const recordKey = r => `${r.tarih}|${r.cls}|${normKey(r.ders)}|${normKey(r.teacher)}`;
+const slugify = s => String(s||'').trim().replace(/\s+/g,'-').replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü\-]/g,'');
+
+function normalizeClass(cls){
+  if(!cls) return '';
+  let c = String(cls).trim().toUpperCase().replace(/\s+/g,'');
+  if(/^\d+$/.test(c)) return c;
+  const m = c.match(/^(\d+)[\-_]?(.+)$/);
+  if(m) return m[1] + '-' + m[2];
+  return c;
+}
+
+/* =====================================================================
+   3) VARSAYILAN VERİLER
+   ===================================================================== */
+const DEFAULT_TEACHERS = [
+  'ENGİN EREN','ALİ ALTINTAŞ','FATİH ŞAHİN','ŞAHİN YILMAZ',
+  'MUSTAFA ŞEN','MUSTAFA LİMAN','HÜSEYİN ARSLAN','HATİCE DEREBENT',
+  'HAVVA NUR TOPAL','SALİHA ALTAY','CÜNEYT ALTAN ALTAY','ARİF MURAT YAĞCI'
+];
+const DEFAULT_COURSES = [
+  'TÜRKÇE','MÜZİK','MATEMATİK','FİZİK','KİMYA','BİYOLOJİ',
+  'BİLİŞİM TEKNOLOJİLERİ','İNGİLİZCE'
+];
+
+/* =====================================================================
+   4) VERİ KATMANI
+   ===================================================================== */
+function freshDB(){
+  return {
+    students: [],
+    teachers: DEFAULT_TEACHERS.map(n=>({
+      id: 't#'+uid(),
+      ad: n,
+      brans: '',
+      role: userKey(n)===ADMIN_KEY ? ROLE_ADMIN : ROLE_TEACHER
+    })),
+    courses:  DEFAULT_COURSES.map(n=>({ id:'c#'+uid(), ad:n })),
+    records: [],
+    _v: 5
+  };
+}
+
+function migrate(d){
+  if(!d || !Array.isArray(d.students)) return freshDB();
+
+  if(!Array.isArray(d.courses)){
+    const extra = new Set(DEFAULT_COURSES);
+    (d.records||[]).forEach(r=>{ if(r.ders) extra.add(String(r.ders).toUpperCase()); });
+    d.courses = [...extra].map(n=>({ id:'c#'+uid(), ad:n }));
+  }
+
+  /* Öğretmen tekrar temizliği + role garantile */
+  const seenT = new Set();
+  d.teachers = (d.teachers||[]).filter(t=>{
+    if(!t || !t.ad) return false;
+    const k = userKey(t.ad);
+    if(seenT.has(k)) return false;
+    seenT.add(k); return true;
+  });
+  /* Her öğretmene role ata; ENGİN EREN her zaman admin */
+  d.teachers.forEach(t=>{
+    if(userKey(t.ad) === ADMIN_KEY){
+      t.role = ROLE_ADMIN;
+      t.ad = ADMIN_NAME;
+    } else if(t.role !== ROLE_ADMIN){
+      t.role = ROLE_TEACHER;
+    }
+  });
+  /* ENGİN EREN öğretmen listesinde yoksa ekle */
+  if(!d.teachers.some(t=>userKey(t.ad)===ADMIN_KEY)){
+    d.teachers.unshift({ id:'t#'+uid(), ad:ADMIN_NAME, brans:'', role:ROLE_ADMIN });
+  }
+
+  /* Ders tekrar temizliği */
+  const seenC = new Set();
+  d.courses = d.courses.filter(c=>{
+    if(!c || !c.ad) return false;
+    const k = normKey(c.ad);
+    if(seenC.has(k)) return false;
+    seenC.add(k); return true;
+  });
+
+  d.students.forEach(s=>{ s.sinif = normalizeClass(s.sinif); });
+  (d.records||[]).forEach(r=>{ r.cls = normalizeClass(r.cls); });
+
+  d._v = 5;
+  return d;
+}
+
+let DB = (function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.students)) return migrate(d);
+    }
+  }catch(e){ console.warn('Yükleme hatası', e); }
+  return freshDB();
+})();
+
+/* Eski sürümden veri aktar */
+(function migrateOld(){
+  try{
+    ['talgar_ders_takip_v1','talgar_ders_takip_v2'].forEach(oldKey=>{
+      const old = localStorage.getItem(oldKey);
+      if(!old) return;
+      if(DB.students.length || DB.records.length) return;
+      const d = JSON.parse(old);
+      if(d && Array.isArray(d.students) && (d.students.length || (d.records||[]).length)){
+        if(confirm('Eski sürümden veri bulundu. Yeni sürüme aktarılsın mı?')){
+          DB = migrate(d);
+          persist();
+        }
+      }
+    });
+  }catch(e){}
+})();
+
+function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
+  catch(e){ alert('Kayıt yapılamadı: ' + e.message); }
+}
+
+function classes(){
+  const s = new Set(DB.students.map(x=>x.sinif));
+  return [...s].sort((a,b)=>{
+    const na=parseInt(a)||0, nb=parseInt(b)||0;
+    if(na!==nb) return na-nb;
+    return a.localeCompare(b,'tr');
+  });
+}
+const studentsOf = cls => DB.students.filter(s=>s.sinif===cls).sort((a,b)=>a.no-b.no);
+const fullName = s => (s.soyad+' '+(s.ad||'')).trim();
+const teacherNames = () => DB.teachers.map(t=>t.ad).sort((a,b)=>a.localeCompare(b,'tr'));
+const courseNames = () => DB.courses.map(c=>c.ad).sort((a,b)=>a.localeCompare(b,'tr'));
+
+function teacherExists(name, exceptId){
+  const k = userKey(name);
+  return DB.teachers.find(t => userKey(t.ad) === k && t.id !== exceptId);
+}
+function courseExists(name, exceptId){
+  const k = normKey(name);
+  return DB.courses.find(c => normKey(c.ad) === k && c.id !== exceptId);
+}
+
+/* =====================================================================
+   5) OTURUM ve ROL KONTROLÜ
+   ===================================================================== */
+let CURRENT_USER = null;
+
+/* Kullanıcının DB'deki kaydını bul */
+function getUserRecord(name){
+  if(!name) return null;
+  const k = userKey(name);
+  return DB.teachers.find(t => userKey(t.ad) === k) || null;
+}
+
+/* ROL KONTROLÜ — DB'deki role alanına bakar, isme değil */
+function getUserRole(name){
+  if(!name) return null;
+  /* ENGİN EREN her zaman admin */
+  if(userKey(name) === ADMIN_KEY) return ROLE_ADMIN;
+  const rec = getUserRecord(name);
+  if(!rec) return ROLE_TEACHER;
+  return rec.role === ROLE_ADMIN ? ROLE_ADMIN : ROLE_TEACHER;
+}
+
+function isAdmin(name){
+  return getUserRole(name) === ROLE_ADMIN;
+}
+
+/* Rol etiketi */
+function roleLabel(role){
+  return role === ROLE_ADMIN ? 'YÖNETİM' : 'Öğretmen';
+}
+
+function loadSession(){
+  try{
+    const raw = localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(s && s.name && s.loginAt && Date.now() - s.loginAt < 30*24*60*60*1000) return s.name;
+  }catch(e){}
+  return null;
+}
+function saveSession(name){
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({ name, loginAt: Date.now() })); }catch(e){}
+}
+function clearSession(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+}
+
+/* =====================================================================
+   6) GÖRÜNÜRLÜK
+   ===================================================================== */
+function visibleRecords(){
+  if(!CURRENT_USER) return [];
+  if(isAdmin(CURRENT_USER)) return DB.records;
+  const k = userKey(CURRENT_USER);
+  return DB.records.filter(r => userKey(r.teacher) === k);
+}
+
+/* =====================================================================
+   7) İSTATİSTİK
+   ===================================================================== */
+function calcStats(records){
+  let dT=0,dV=0, aT=0,aP=0, oT=0,oP=0, kT=0,kP=0, count=0;
+  records.forEach(r=>{
+    const e = r.entries||{};
+    for(const sid in e){
+      const x = e[sid]; if(!x) continue;
+      if(x.devam){
+        count++;
+        if(x.devam!=='izinli'){ dT++; dV += (SCORE.devam[x.devam]||0); }
+      }
+      if(x.arac){ aT++; aP += (SCORE.arac[x.arac]||0); }
+      if(x.odev){ oT++; oP += (SCORE.odev[x.odev]||0); }
+      if(x.katilim){ kT++; kP += (SCORE.katilim[x.katilim]||0); }
+    }
+  });
+  return {
+    kayit: records.length, degerlendirme: count,
+    devam: dT? dV/dT*100 : null,
+    arac: aT? aP/aT*100 : null,
+    odev: oT? oP/oT*100 : null,
+    katilim: kT? (kP/kT)/3*100 : null
+  };
+}
+
+function getStudentStats(studentId){
+  const c = {
+    devam:{var:0,gec:0,yok:0,izinli:0},
+    arac:{tam:0,eksik:0,yok:0},
+    odev:{yapildi:0,kismi:0,yapilmadi:0},
+    katilim:{yuksek:0,orta:0,dusuk:0}
+  };
+  const history = [];
+  visibleRecords().forEach(r=>{
+    const e = (r.entries||{})[studentId];
+    if(!e) return;
+    if(e.devam) c.devam[e.devam] = (c.devam[e.devam]||0)+1;
+    if(e.arac)  c.arac[e.arac]  = (c.arac[e.arac]||0)+1;
+    if(e.odev)  c.odev[e.odev]  = (c.odev[e.odev]||0)+1;
+    if(e.katilim) c.katilim[e.katilim] = (c.katilim[e.katilim]||0)+1;
+    history.push({ r, e });
+  });
+  const dT = c.devam.var+c.devam.gec+c.devam.yok;
+  const dV = c.devam.var + c.devam.gec*0.5;
+  const aT = c.arac.tam+c.arac.eksik+c.arac.yok;
+  const aV = c.arac.tam + c.arac.eksik*0.5;
+  const oT = c.odev.yapildi+c.odev.kismi+c.odev.yapilmadi;
+  const oV = c.odev.yapildi + c.odev.kismi*0.5;
+  const kT = c.katilim.yuksek+c.katilim.orta+c.katilim.dusuk;
+  const kV = c.katilim.yuksek*3 + c.katilim.orta*2 + c.katilim.dusuk*1;
+
+  const stats = {
+    counts: c, history, totalRecords: history.length,
+    devamPct: dT ? dV/dT*100 : null,
+    aracPct:  aT ? aV/aT*100 : null,
+    odevPct:  oT ? oV/oT*100 : null,
+    katilimPct: kT ? (kV/kT)/3*100 : null,
+    yokCount: c.devam.yok,
+    aracYokCount: c.arac.yok,
+    izinliCount: c.devam.izinli,
+    warnings: []
+  };
+  if(stats.yokCount > ABSENCE_LIMIT) stats.warnings.push({
+    type:'devam', level:'bad',
+    msg:`${stats.yokCount} gün devamsızlık (sınır: ${ABSENCE_LIMIT} gün)`,
+    count: stats.yokCount
+  });
+  if(stats.aracYokCount > MATERIAL_LIMIT) stats.warnings.push({
+    type:'arac', level:'bad',
+    msg:`${stats.aracYokCount} kez araç-gereç getirmedi (sınır: ${MATERIAL_LIMIT} kez)`,
+    count: stats.aracYokCount
+  });
+  return stats;
+}
+
+/* =====================================================================
+   8) GÖRÜNÜM YÖNETİMİ
+   ===================================================================== */
+const app = document.getElementById('app');
+const tabs = document.getElementById('tabs');
+let currentView = 'dashboard';
+
+tabs.addEventListener('click', e=>{
+  const b = e.target.closest('button[data-view]');
+  if(!b) return;
+  currentView = b.dataset.view;
+  [...tabs.children].forEach(x=>x.classList.toggle('active', x===b));
+  render();
+});
+
+function render(){
+  if(!CURRENT_USER) return;
+  const admin = isAdmin(CURRENT_USER);
+
+  /* Dersler sekmesi sadece yönetim */
+  const courseTab = tabs.querySelector('[data-view="courses"]');
+  if(courseTab) courseTab.style.display = admin ? '' : 'none';
+
+  if(currentView==='dashboard') renderDashboard();
+  else if(currentView==='form') renderForm();
+  else if(currentView==='archive') renderArchive();
+  else if(currentView==='students') renderStudents();
+  else if(currentView==='teachers') renderTeachers();
+  else if(currentView==='courses') renderCourses();
+  else if(currentView==='reports') renderReports();
+}
+
+/* =====================================================================
+   9) DASHBOARD
+   ===================================================================== */
+function renderDashboard(){
+  const records = visibleRecords();
+  const all = calcStats(records);
+  const cls = classes();
+  const admin = isAdmin(CURRENT_USER);
+
+  if(DB.students.length === 0){
+    app.innerHTML = `
+      <div class="card" style="background:linear-gradient(135deg,#12306b,#1f6feb);color:#fff;border:0;padding:20px 24px">
+        <h2 style="margin:0;font-size:19px;font-weight:800">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</h2>
+        <div style="font-size:14px;font-weight:600;opacity:.9;margin-top:4px">Öğrenci Takip Sistemi</div>
+      </div>
+      <div class="card" style="text-align:center;padding:50px 24px">
+        <div style="font-size:60px;margin-bottom:16px">📥</div>
+        <h3 style="font-size:18px;margin-bottom:10px">Henüz öğrenci eklenmemiş</h3>
+        <p class="hint" style="margin-bottom:20px">Sisteme başlamak için önce öğrenci listesini yükleyin.</p>
+        ${admin
+          ? `<button class="btn primary" onclick="currentView='students';[...tabs.children].forEach(x=>x.classList.toggle('active',x.dataset.view==='students'));render()" style="font-size:15px;padding:12px 24px">👥 Öğrenciler Sekmesine Git</button>`
+          : `<div class="hint">Yönetimden öğrenci listesini yüklemesini isteyin.</div>`}
+      </div>
+    `;
+    return;
+  }
+
+  const classRows = cls.map(c=>{
+    const st = calcStats(records.filter(r=>r.cls===c));
+    return { c, st, n: studentsOf(c).length };
+  });
+
+  const warnStudents = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
+    .filter(x=>x.st.warnings.length>0);
+
+  const perStudent = {};
+  records.forEach(r=>{
+    for(const sid in (r.entries||{})){
+      const x = r.entries[sid];
+      perStudent[sid] = perStudent[sid] || { dT:0,dV:0, yok:0, kT:0,kP:0 };
+      const p = perStudent[sid];
+      if(x.devam && x.devam!=='izinli'){ p.dT++; p.dV += SCORE.devam[x.devam]; if(x.devam==='yok') p.yok++; }
+      if(x.katilim){ p.kT++; p.kP += SCORE.katilim[x.katilim]; }
+    }
+  });
+  const ranked = Object.entries(perStudent).map(([sid,p])=>{
+    const s = DB.students.find(x=>x.id===sid);
+    if(!s) return null;
+    return {
+      s, devam: p.dT ? p.dV/p.dT*100 : null,
+      katilim: p.kT ? (p.kP/p.kT)/3*100 : null,
+      yok: p.yok
+    };
+  }).filter(Boolean);
+
+  const topKatilim = [...ranked].filter(r=>r.katilim!=null).sort((a,b)=>b.katilim-a.katilim).slice(0,8);
+  const enCokYok   = [...ranked].filter(r=>r.yok>0).sort((a,b)=>b.yok-a.yok).slice(0,8);
+  const recent = [...records].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,8);
+
+  app.innerHTML = `
+    <div class="card" style="background:linear-gradient(135deg,#12306b,#1f6feb);color:#fff;border:0;padding:20px 24px">
+      <h2 style="margin:0;font-size:19px;font-weight:800;letter-spacing:.3px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</h2>
+      <div style="font-size:14px;font-weight:600;opacity:.9;margin-top:4px;letter-spacing:.5px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;opacity:.8;margin-top:10px">
+        ${admin
+          ? `👑 <b>Yönetim</b> yetkisiyle giriş yaptınız. Tüm kayıtları görüyorsunuz.`
+          : `👤 <b>${esc(CURRENT_USER)}</b> olarak giriş yaptınız. Sadece kendi ders kayıtlarınızı görüyorsunuz.`}
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Toplam Öğrenci</div><div class="v">${DB.students.length}</div><div class="s">${cls.length} sınıf</div></div>
+      <div class="stat"><div class="k">Öğretmen</div><div class="v">${DB.teachers.length}</div><div class="s">kayıtlı</div></div>
+      <div class="stat"><div class="k">Ders Kaydı</div><div class="v">${records.length}</div><div class="s">${admin ? 'tüm kayıtlar' : 'kendi kayıtlarınız'}</div></div>
+      <div class="stat"><div class="k">Genel Devam</div><div class="v" style="color:${all.devam==null?'var(--muted)':barTone(all.devam)==='g'?'var(--ok)':barTone(all.devam)==='o'?'var(--warn)':'var(--bad)'}">${pct(all.devam)}</div><div class="s">izinliler hariç</div></div>
+      <div class="stat"><div class="k">Ödev</div><div class="v">${pct(all.odev)}</div><div class="s">tamamlama</div></div>
+      <div class="stat" style="border-color:#f6c9c9;background:${warnStudents.length?'#fff8f8':'#fff'}"><div class="k" style="color:var(--bad)">⚠️ Uyarı</div><div class="v" style="color:var(--bad)">${warnStudents.length}</div><div class="s">öğrenci</div></div>
+    </div>
+
+    ${warnStudents.length ? `
+    <div class="card" style="border-color:#f6c9c9">
+      <h3 style="color:var(--bad)">⚠️ Uyarı Veren Öğrenciler</h3>
+      <div class="tbl-wrap" style="margin-top:10px">
+        <table class="tbl">
+          <thead><tr><th>SNO</th><th>ADI SOYADI</th><th>SINIF</th><th>DEVAMSIZLIK</th><th>ARAÇ-GEREÇ YOK</th><th>UYARILAR</th></tr></thead>
+          <tbody>
+          ${warnStudents.map(({s,st})=>`
+            <tr class="clickable" data-warn="${s.id}">
+              <td class="num">${s.no}</td>
+              <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
+              <td><span class="pill brand">${esc(s.sinif)}</span></td>
+              <td>${st.yokCount > ABSENCE_LIMIT ? `<span class="pill bad">${st.yokCount} gün</span>` : `<span class="pill grey">${st.yokCount}</span>`}</td>
+              <td>${st.aracYokCount > MATERIAL_LIMIT ? `<span class="pill bad">${st.aracYokCount} kez</span>` : `<span class="pill grey">${st.aracYokCount}</span>`}</td>
+              <td>${st.warnings.map(w=>`<span class="pill bad" style="margin-right:4px">${esc(w.msg)}</span>`).join('')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ''}
+
+    <div class="card">
+      <h3>🏫 Sınıf Bazında Durum</h3>
+      <div class="tbl-wrap" style="margin-top:10px">
+        <table class="tbl">
+          <thead><tr>
+            <th>Sınıf</th><th>Öğrenci</th><th>Kayıt</th>
+            <th style="width:170px">Devam</th><th style="width:170px">Araç-Gereç</th>
+            <th style="width:170px">Ödev</th><th style="width:170px">Katılım</th>
+          </tr></thead>
+          <tbody>
+          ${classRows.length ? classRows.map(({c,st,n})=>`
+            <tr>
+              <td><b>${esc(c)}</b></td>
+              <td>${n}</td>
+              <td>${st.kayit}</td>
+              <td>${barCell(st.devam)}</td>
+              <td>${barCell(st.arac)}</td>
+              <td>${barCell(st.odev)}</td>
+              <td>${barCell(st.katilim)}</td>
+            </tr>`).join('') : `<tr><td colspan="7" class="empty">Henüz kayıt yok.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+      <div class="card" style="margin:0">
+        <h3>⭐ Katılımı En Yüksek</h3>
+        ${topKatilim.length ? `<table class="tbl" style="margin-top:8px">
+          <tbody>${topKatilim.map((r,i)=>`
+            <tr class="clickable" data-go="${r.s.id}">
+              <td class="num">${i+1}</td>
+              <td class="name"><b>${esc(r.s.soyad)}</b> ${esc(r.s.ad)}</td>
+              <td><span class="pill brand">${esc(r.s.sinif)}</span></td>
+              <td style="width:110px">${barCell(r.katilim)}</td>
+            </tr>`).join('')}</tbody></table>` : `<div class="empty">Veri yok</div>`}
+      </div>
+      <div class="card" style="margin:0">
+        <h3>⚠️ En Çok Devamsızlık</h3>
+        ${enCokYok.length ? `<table class="tbl" style="margin-top:8px">
+          <tbody>${enCokYok.map((r,i)=>`
+            <tr class="clickable" data-go="${r.s.id}">
+              <td class="num">${i+1}</td>
+              <td class="name"><b>${esc(r.s.soyad)}</b> ${esc(r.s.ad)}</td>
+              <td><span class="pill brand">${esc(r.s.sinif)}</span></td>
+              <td>${r.yok > ABSENCE_LIMIT ? `<span class="pill bad">${r.yok} gün ⚠️</span>` : `<span class="pill warn">${r.yok} gün</span>`}</td>
+            </tr>`).join('')}</tbody></table>` : `<div class="empty">Devamsızlık yok</div>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>🕒 Son Kayıtlar</h3>
+      ${recent.length ? `<div class="tbl-wrap" style="margin-top:8px">
+        <table class="tbl">
+          <thead><tr><th>Tarih</th><th>Sınıf</th><th>Ders</th><th>Öğretmen</th><th>Öğrenci</th><th></th></tr></thead>
+          <tbody>${recent.map(r=>`
+            <tr>
+              <td>${fmtDate(r.tarih)}</td>
+              <td><span class="pill brand">${esc(r.cls)}</span></td>
+              <td>${esc(r.ders)}</td>
+              <td>${esc(r.teacher||'—')}</td>
+              <td>${Object.keys(r.entries||{}).length}</td>
+              <td style="text-align:right"><button class="btn sm" data-open="${r.id}">Görüntüle</button></td>
+            </tr>`).join('')}</tbody>
+        </table></div>` : `<div class="empty">Kayıt yok</div>`}
+    </div>
+  `;
+
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
+  app.querySelectorAll('[data-warn]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.warn));
+  app.querySelectorAll('[data-go]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.go));
+}
+
+function barCell(v){
+  if(v==null) return `<span class="hint">—</span>`;
+  const tone = barTone(v);
+  return `<div style="display:flex;align-items:center;gap:8px">
+    <div class="bar ${tone}" style="flex:1"><i style="width:${Math.max(2,Math.min(100,v))}%"></i></div>
+    <span style="font-size:12px;font-weight:700;min-width:36px;text-align:right">${Math.round(v)}%</span>
+  </div>`;
+}
+
+/* =====================================================================
+   10) DERS TAKİP FORMU
+   ===================================================================== */
+let FS = null;
+function newFormState(cls){
+  return {
+    editId: null,
+    cls: cls || classes()[0] || '',
+    ders: '', teacher: CURRENT_USER || '', tarih: todayStr(),
+    entries: {}
+  };
+}
+
+function renderForm(){
+  if(!FS) FS = newFormState();
+  const clsList = classes();
+  if(!clsList.includes(FS.cls)) FS.cls = clsList[0] || '';
+
+  const teachers = teacherNames();
+  const courses = courseNames();
+
+  if(clsList.length === 0){
+    app.innerHTML = `<div class="card"><div class="empty">Henüz sınıf/öğrenci eklenmemiş. Önce "Öğrenciler" sekmesinden öğrenci ekleyin.</div></div>`;
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>📝 Ders Öğrenci Takip Formu</h3>
+      <p class="hint">${FS.editId ? '✏️ <b>Mevcut kayıt düzenleniyor.</b>' : 'Yeni kayıt oluşturuyorsunuz.'} Öğretmen alanı sizin adınıza otomatik doldurulur.</p>
+      <div class="grid" style="margin-top:12px">
+        <label class="fld">SINIF
+          <select id="fCls">${clsList.map(c=>`<option ${c===FS.cls?'selected':''}>${esc(c)}</option>`).join('')}</select>
+        </label>
+        <label class="fld">DERSİN ADI
+          <input id="fDers" list="courseList" value="${esc(FS.ders)}" placeholder="Seçiniz veya yazınız…">
+          <datalist id="courseList">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+        </label>
+        <label class="fld">DERSİN ÖĞRETMENİ
+          <input id="fTeacher" list="teacherList" value="${esc(FS.teacher)}" placeholder="Seçiniz veya yazınız…">
+          <datalist id="teacherList">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+        </label>
+        <label class="fld">DERSİN TARİHİ
+          <input type="date" id="fTarih" value="${esc(FS.tarih)}">
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnSave">💾 Kaydet</button>
+        <button class="btn" id="btnAllVar">✅ Tümü Var</button>
+        <button class="btn" id="btnClear">🧹 Temizle</button>
+        <button class="btn" id="btnReset">↩️ Yeni Form</button>
+        <span class="hint" id="fInfo" style="margin-left:auto"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>SNO</th><th>ADI SOYADI</th>
+            <th>DEVAM / DEVAMSIZLIK
+              <span class="th-hint">V = Var · G = Geç · Y = Yok · İ = İzinli</span>
+            </th>
+            <th>DERS ARAÇ GEREÇLER
+              <span class="th-hint">T = Tam · E = Eksik · Y = Yok</span>
+            </th>
+            <th>ÖDEVLER
+              <span class="th-hint">Y = Yapıldı · K = Kısmi · N = Yapılmadı</span>
+            </th>
+            <th>DERSE KATILIM
+              <span class="th-hint">Y = Yüksek · O = Orta · D = Düşük</span>
+            </th>
+            <th>DÜŞÜNCELER</th>
+          </tr></thead>
+          <tbody id="fBody"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('fCls').onchange = e => { FS.cls = e.target.value; renderBody(); };
+  document.getElementById('fDers').oninput = e => FS.ders = e.target.value;
+  document.getElementById('fTeacher').oninput = e => FS.teacher = e.target.value;
+  document.getElementById('fTarih').onchange = e => { FS.tarih = e.target.value; updateInfo(); };
+
+  document.getElementById('btnAllVar').onclick = ()=>{
+    studentsOf(FS.cls).forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {devam:'var'}); });
+    renderBody();
+  };
+  document.getElementById('btnClear').onclick = ()=>{
+    if(!confirm('Bu formdaki tüm işaretlemeler silinsin mi?')) return;
+    FS.entries = {}; renderBody();
+  };
+  document.getElementById('btnReset').onclick = ()=>{ FS = newFormState(FS.cls); renderForm(); };
+  document.getElementById('btnSave').onclick = ()=>saveRecord();
+
+  renderBody();
+}
+
+function updateInfo(){
+  if(!FS) return;
+  const el = document.getElementById('fInfo');
+  if(!el) return;
+  const n = Object.values(FS.entries).filter(e=>e && (e.devam||e.arac||e.odev||e.katilim)).length;
+  el.textContent = `${n} öğrenci işaretlendi`;
+}
+
+function renderBody(){
+  const body = document.getElementById('fBody');
+  if(!body) return;
+  const list = studentsOf(FS.cls);
+  if(!list.length){
+    body.innerHTML = `<tr><td colspan="7" class="empty">Bu sınıfta öğrenci yok.</td></tr>`;
+    updateInfo(); return;
+  }
+
+  const warnMap = {};
+  list.forEach(s=>{ warnMap[s.id] = getStudentStats(s.id); });
+
+  body.innerHTML = list.map(s=>{
+    const e = FS.entries[s.id] || {};
+    const w = warnMap[s.id]?.warnings || [];
+    const warnBadge = w.length ? ` <span class="pill bad" title="${esc(w.map(x=>x.msg).join(' | '))}">⚠️</span>` : '';
+    return `<tr data-row="${s.id}">
+      <td class="num">${s.no}</td>
+      <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}${warnBadge}</td>
+      <td>${segHtml('devam', s.id, e.devam)}</td>
+      <td>${segHtml('arac', s.id, e.arac)}</td>
+      <td>${segHtml('odev', s.id, e.odev)}</td>
+      <td>${segHtml('katilim', s.id, e.katilim)}</td>
+      <td><input class="note" data-note="${s.id}" value="${esc(e.dusunce||'')}" placeholder="Not…"></td>
+    </tr>`;
+  }).join('');
+
+  body.querySelectorAll('.seg').forEach(seg=>{
+    seg.onclick = ev=>{
+      const b = ev.target.closest('button[data-v]');
+      if(!b) return;
+      const sid = seg.dataset.sid, field = seg.dataset.field, val = b.dataset.v;
+      const cur = FS.entries[sid] || {};
+      cur[field] = (cur[field]===val) ? null : val;
+      FS.entries[sid] = cur;
+      [...seg.children].forEach(x=>{
+        const on = x.dataset.v === cur[field];
+        x.className = on ? 'on ' + (OPT[field].find(o=>o[0]===x.dataset.v)||[])[2] : '';
+      });
+      updateInfo();
+    };
+  });
+
+  body.querySelectorAll('input[data-note]').forEach(inp=>{
+    inp.oninput = ()=>{
+      const sid = inp.dataset.note;
+      FS.entries[sid] = FS.entries[sid] || {};
+      FS.entries[sid].dusunce = inp.value;
+    };
+  });
+
+  updateInfo();
+}
+
+function segHtml(field, sid, val){
+  return `<div class="seg" data-field="${field}" data-sid="${sid}">` +
+    OPT[field].map(([v,label,tone])=>
+      `<button type="button" data-v="${v}" class="${val===v?'on '+tone:''}" title="${label}">${SHORT[field][v]}</button>`
+    ).join('') + `</div>`;
+}
+
+function saveRecord(skipDupCheck){
+  const skip = (skipDupCheck === true);
+  if(!FS.cls){ alert('Sınıf seçiniz.'); return; }
+  if(!FS.ders.trim()){ alert('Lütfen "Dersin Adı" alanını doldurun.'); return; }
+  if(!FS.tarih){ alert('Lütfen tarih seçiniz.'); return; }
+
+  const dersNorm = FS.ders.trim();
+  const tName = FS.teacher.trim();
+
+  if(!skip){
+    const dup = DB.records.find(r =>
+      r.id !== FS.editId &&
+      r.tarih === FS.tarih &&
+      r.cls === FS.cls &&
+      normKey(r.ders) === normKey(dersNorm) &&
+      normKey(r.teacher) === normKey(tName)
+    );
+    if(dup){ showDuplicateWarning(dup); return; }
+  }
+
+  const entries = {};
+  let cnt = 0;
+  for(const sid in FS.entries){
+    const e = FS.entries[sid];
+    if(!e) continue;
+    if(e.devam || e.arac || e.odev || e.katilim || (e.dusunce && e.dusunce.trim())){
+      entries[sid] = {
+        devam: e.devam||null, arac: e.arac||null, odev: e.odev||null,
+        katilim: e.katilim||null, dusunce: (e.dusunce||'').trim()
+      };
+      cnt++;
+    }
+  }
+
+  if(tName && !teacherExists(tName)){
+    DB.teachers.push({ id: uid(), ad: tName.toUpperCase(), brans:'', role: ROLE_TEACHER });
+  }
+
+  if(FS.editId){
+    const r = DB.records.find(x=>x.id===FS.editId);
+    if(r) Object.assign(r, { cls:FS.cls, ders:dersNorm, teacher:tName, tarih:FS.tarih, entries, updatedAt:Date.now() });
+    alert('✅ Kayıt güncellendi.');
+  }else{
+    DB.records.push({
+      id: uid(), cls: FS.cls, ders: dersNorm, teacher: tName,
+      tarih: FS.tarih, entries, createdAt: Date.now()
+    });
+    alert('✅ Kayıt eklendi. (' + cnt + ' öğrenci)');
+  }
+  persist();
+  FS = newFormState(FS.cls);
+  renderForm();
+}
+
+function showDuplicateWarning(dup){
+  showModal(`
+    <div class="modal-head">
+      <h3>⚠️ Bu Ders Kaydı Zaten Mevcut</h3>
+      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+    </div>
+    <p style="font-size:13px;margin-bottom:12px">Bu sınıf + ders + tarih + öğretmen kombinasyonu daha önce arşive eklenmiş.</p>
+    <div style="background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-bottom:12px">
+      <div style="font-size:13px"><b>Tarih:</b> ${fmtDate(dup.tarih)}</div>
+      <div style="font-size:13px"><b>Sınıf:</b> ${esc(dup.cls)}</div>
+      <div style="font-size:13px"><b>Ders:</b> ${esc(dup.ders)}</div>
+      <div style="font-size:13px"><b>Öğretmen:</b> ${esc(dup.teacher||'—')}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">${Object.keys(dup.entries||{}).length} öğrenci değerlendirmesi içeriyor.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn primary" id="dupEdit">✏️ Mevcut Kaydı Düzenle</button>
+      <button class="btn" id="dupAdd">Yine de Ayrı Kayıt Olarak Ekle</button>
+      <button class="btn" onclick="closeModal()">İptal</button>
+    </div>
+  `);
+  document.getElementById('dupEdit').onclick = ()=>{ closeModal(); editRecord(dup.id); };
+  document.getElementById('dupAdd').onclick  = ()=>{ closeModal(); saveRecord(true); };
+}
+
+/* =====================================================================
+   11) ARŞİV
+   ===================================================================== */
+let archiveFilter = { cls:'', teacher:'', from:'', to:'', q:'' };
+function renderArchive(){
+  const clsList = classes();
+  let list = [...visibleRecords()].sort((a,b)=> (b.tarih||'').localeCompare(a.tarih||'') || (b.createdAt||0)-(a.createdAt||0));
+  if(archiveFilter.cls)     list = list.filter(r=>r.cls===archiveFilter.cls);
+  if(archiveFilter.teacher) list = list.filter(r=>(r.teacher||'').toLowerCase().includes(archiveFilter.teacher.toLowerCase()));
+  if(archiveFilter.from)    list = list.filter(r=>(r.tarih||'')>=archiveFilter.from);
+  if(archiveFilter.to)      list = list.filter(r=>(r.tarih||'')<=archiveFilter.to);
+  if(archiveFilter.q){
+    const q = archiveFilter.q.toLowerCase();
+    list = list.filter(r=>(r.ders||'').toLowerCase().includes(q) || (r.teacher||'').toLowerCase().includes(q));
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>🗂️ Kayıt Arşivi</h3>
+      <p class="hint">${isAdmin(CURRENT_USER) ? 'Tüm öğretmenlerin kayıtları.' : 'Sadece kendi kayıtlarınız.'}</p>
+      <div class="grid" style="margin-top:12px">
+        <label class="fld">SINIF
+          <select id="aCls"><option value="">Tümü</option>
+            ${clsList.map(c=>`<option ${archiveFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="fld">ÖĞRETMEN
+          <input id="aTeacher" value="${esc(archiveFilter.teacher)}" placeholder="Ara…">
+        </label>
+        <label class="fld">BAŞLANGIÇ
+          <input type="date" id="aFrom" value="${esc(archiveFilter.from)}">
+        </label>
+        <label class="fld">BİTİŞ
+          <input type="date" id="aTo" value="${esc(archiveFilter.to)}">
+        </label>
+        <label class="fld">DERS / ARA
+          <input id="aQ" value="${esc(archiveFilter.q)}" placeholder="Ders adı…">
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn" id="aClear">Filtreleri Temizle</button>
+        <button class="btn ok" id="aCsv">⬇️ CSV (Excel)</button>
+        <span class="hint" style="margin-left:auto">${list.length} kayıt</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>Tarih</th><th>Sınıf</th><th>Ders</th><th>Öğretmen</th>
+            <th>Öğrenci</th><th>Devam</th><th>Ödev</th><th>Katılım</th><th style="text-align:right">İşlem</th>
+          </tr></thead>
+          <tbody>
+          ${list.length ? list.map(r=>{
+            const st = calcStats([r]);
+            return `<tr>
+              <td>${fmtDate(r.tarih)}</td>
+              <td><span class="pill brand">${esc(r.cls)}</span></td>
+              <td>${esc(r.ders)}</td>
+              <td>${esc(r.teacher||'—')}</td>
+              <td>${Object.keys(r.entries||{}).length}</td>
+              <td>${pct(st.devam)}</td>
+              <td>${pct(st.odev)}</td>
+              <td>${pct(st.katilim)}</td>
+              <td style="text-align:right;white-space:nowrap">
+                <button class="btn sm" data-open="${r.id}">👁️</button>
+                <button class="btn sm" data-edit="${r.id}">✏️</button>
+                <button class="btn sm danger" data-del="${r.id}">🗑️</button>
+              </td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="9" class="empty">Kayıt bulunamadı.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('aCls').onchange = e=>{ archiveFilter.cls=e.target.value; renderArchive(); };
+  document.getElementById('aTeacher').oninput = e=>{ archiveFilter.teacher=e.target.value; renderArchive(); };
+  document.getElementById('aFrom').onchange = e=>{ archiveFilter.from=e.target.value; renderArchive(); };
+  document.getElementById('aTo').onchange = e=>{ archiveFilter.to=e.target.value; renderArchive(); };
+  document.getElementById('aQ').oninput = e=>{ archiveFilter.q=e.target.value; renderArchive(); };
+  document.getElementById('aClear').onclick = ()=>{ archiveFilter={cls:'',teacher:'',from:'',to:'',q:''}; renderArchive(); };
+  document.getElementById('aCsv').onclick = ()=>exportCsv(list);
+
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
+  app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+    const r = DB.records.find(x=>x.id===b.dataset.edit);
+    if(!r) return;
+    if(!isAdmin(CURRENT_USER) && userKey(r.teacher) !== userKey(CURRENT_USER)){
+      alert('Bu kayıt size ait değil.'); return;
+    }
+    editRecord(b.dataset.edit);
+  });
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const r = DB.records.find(x=>x.id===b.dataset.del);
+    if(!r) return;
+    if(!isAdmin(CURRENT_USER) && userKey(r.teacher) !== userKey(CURRENT_USER)){
+      alert('Bu kayıt size ait değil, silemezsiniz.'); return;
+    }
+    if(!confirm(`${fmtDate(r.tarih)} – ${r.cls} / ${r.ders} silinsin mi?`)) return;
+    DB.records = DB.records.filter(x=>x.id!==r.id);
+    persist(); renderArchive();
+  });
+}
+
+function editRecord(id){
+  const r = DB.records.find(x=>x.id===id);
+  if(!r) return;
+  FS = {
+    editId: r.id, cls: r.cls, ders: r.ders, teacher: r.teacher || CURRENT_USER,
+    tarih: r.tarih, entries: JSON.parse(JSON.stringify(r.entries||{}))
+  };
+  currentView='form';
+  [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='form'));
+  renderForm();
+}
+
+/* =====================================================================
+   12) KAYIT DETAY / ÖĞRENCİ İSTATİSTİK MODALLARI
+   ===================================================================== */
+function openRecord(id){
+  const r = DB.records.find(x=>x.id===id);
+  if(!r) return;
+  const list = studentsOf(r.cls);
+  const st = calcStats([r]);
+
+  const rows = list.map((s,i)=>{
+    const e = (r.entries||{})[s.id] || {};
+    const cell = (f)=> e[f] ? `<span class="pill ${(OPT[f].find(o=>o[0]===e[f])||[])[2]||'grey'}">${LABEL[f][e[f]]||e[f]}</span>` : '<span class="hint">—</span>';
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
+      <td>${cell('devam')}</td><td>${cell('arac')}</td>
+      <td>${cell('odev')}</td><td>${cell('katilim')}</td>
+      <td>${esc(e.dusunce||'')}</td>
+    </tr>`;
+  }).join('');
+
+  showModal(`
+    <div class="modal-head no-print">
+      <div>
+        <h3>${esc(r.ders)} — ${esc(r.cls)}</h3>
+        <div class="hint">${fmtDate(r.tarih)} • Öğretmen: ${esc(r.teacher||'—')}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="pill ok">Devam: ${pct(st.devam)}</span>
+      <span class="pill brand">Araç-Gereç: ${pct(st.arac)}</span>
+      <span class="pill warn">Ödev: ${pct(st.odev)}</span>
+      <span class="pill grey">Katılım: ${pct(st.katilim)}</span>
+      <span class="pill brand">${Object.keys(r.entries||{}).length} öğrenci</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>SNO</th><th>ADI SOYADI</th><th>DEVAM</th><th>ARAÇ-GEREÇ</th><th>ÖDEV</th><th>KATILIM</th><th>DÜŞÜNCELER</th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" class="empty">Öğrenci yok</td></tr>'}</tbody>
+      </table>
+    </div>
+  `);
+}
+
+function openStudentStats(studentId){
+  const s = DB.students.find(x=>x.id===studentId);
+  if(!s) return;
+  const st = getStudentStats(studentId);
+
+  const warnHtml = st.warnings.length ? `
+    <div class="warn-box">
+      <div class="ttl">⚠️ UYARILAR</div>
+      <ul class="warn-list">${st.warnings.map(w=>`<li>${esc(w.msg)}</li>`).join('')}</ul>
+    </div>
+  ` : `<div style="background:var(--ok-soft);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;margin-top:10px;color:var(--ok);font-weight:600">✅ Herhangi bir uyarı yok.</div>`;
+
+  const historyRows = st.history.length ? st.history
+    .sort((a,b)=>(b.r.tarih||'').localeCompare(a.r.tarih||''))
+    .map(({r,e})=>{
+      const cell = (f)=> e[f] ? `<span class="pill ${(OPT[f].find(o=>o[0]===e[f])||[])[2]||'grey'}">${LABEL[f][e[f]]||e[f]}</span>` : '—';
+      return `<tr>
+        <td>${fmtDate(r.tarih)}</td>
+        <td><span class="pill brand">${esc(r.cls)}</span></td>
+        <td>${esc(r.ders)}</td>
+        <td>${esc(r.teacher||'—')}</td>
+        <td>${cell('devam')}</td><td>${cell('arac')}</td>
+        <td>${cell('odev')}</td><td>${cell('katilim')}</td>
+        <td>${esc(e.dusunce||'')}</td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="9" class="empty">Henüz değerlendirme yok</td></tr>`;
+
+  showModal(`
+    <div class="modal-head no-print">
+      <div>
+        <h3>👤 ${esc(s.soyad)} ${esc(s.ad)}</h3>
+        <div class="hint"><span class="pill brand">${esc(s.sinif)}</span> • SNO: ${s.no}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    ${warnHtml}
+    <div class="sub-stats">
+      <div class="sub-stat"><div class="k">Devam</div><div class="v" style="color:${st.devamPct==null?'var(--muted)':barTone(st.devamPct)==='g'?'var(--ok)':barTone(st.devamPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.devamPct)}</div></div>
+      <div class="sub-stat"><div class="k">Araç-Gereç</div><div class="v" style="color:${st.aracPct==null?'var(--muted)':barTone(st.aracPct)==='g'?'var(--ok)':barTone(st.aracPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.aracPct)}</div></div>
+      <div class="sub-stat"><div class="k">Ödev</div><div class="v" style="color:${st.odevPct==null?'var(--muted)':barTone(st.odevPct)==='g'?'var(--ok)':barTone(st.odevPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.odevPct)}</div></div>
+      <div class="sub-stat"><div class="k">Katılım</div><div class="v" style="color:${st.katilimPct==null?'var(--muted)':barTone(st.katilimPct)==='g'?'var(--ok)':barTone(st.katilimPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.katilimPct)}</div></div>
+      <div class="sub-stat"><div class="k">Kayıt</div><div class="v">${st.totalRecords}</div></div>
+      <div class="sub-stat"><div class="k">Devamsızlık</div><div class="v" style="color:${st.yokCount>ABSENCE_LIMIT?'var(--bad)':'var(--ink)'}">${st.yokCount} gün</div></div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">📊 Detaylı Dağılım</h3>
+      <div class="tbl-wrap" style="margin-top:8px">
+        <table class="tbl">
+          <tbody>
+            <tr><td><b>Devam</b></td><td>${optDist('devam', st.counts.devam)}</td></tr>
+            <tr><td><b>Araç-Gereç</b></td><td>${optDist('arac', st.counts.arac)}</td></tr>
+            <tr><td><b>Ödev</b></td><td>${optDist('odev', st.counts.odev)}</td></tr>
+            <tr><td><b>Katılım</b></td><td>${optDist('katilim', st.counts.katilim)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">🗂️ Ders Geçmişi</h3>
+      <div class="tbl-wrap" style="margin-top:8px">
+        <table class="tbl">
+          <thead><tr><th>Tarih</th><th>Sınıf</th><th>Ders</th><th>Öğretmen</th><th>Devam</th><th>Ar-G</th><th>Ödev</th><th>Katılım</th><th>Not</th></tr></thead>
+          <tbody>${historyRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `);
+}
+
+function optDist(field, counts){
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  if(!total) return '<span class="hint">—</span>';
+  return OPT[field].map(([v,label,tone])=>{
+    const n = counts[v]||0;
+    if(!n) return '';
+    return `<span class="pill ${tone}" style="margin-right:5px">${label}: ${n}</span>`;
+  }).filter(Boolean).join('');
+}
+
+/* =====================================================================
+   13) ÖĞRENCİLER
+   ===================================================================== */
+let studentFilter = { cls:'', q:'' };
+function renderStudents(){
+  const clsList = classes();
+  let list = [...DB.students];
+  if(studentFilter.cls) list = list.filter(s=>s.sinif===studentFilter.cls);
+  if(studentFilter.q){
+    const q = studentFilter.q.toLowerCase();
+    list = list.filter(s=>fullName(s).toLowerCase().includes(q));
+  }
+  list.sort((a,b)=> (a.sinif.localeCompare(b.sinif,'tr')) || (a.no-b.no));
+
+  const warnMap = {};
+  DB.students.forEach(s=>{ warnMap[s.id] = getStudentStats(s.id); });
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>👥 Öğrenci Kayıtları</h3>
+      <p class="hint">${DB.students.length === 0 ? '⚠️ Henüz öğrenci eklenmemiş. "Dosyadan Ekle" butonu ile Excel/CSV/TXT dosyanızdan öğrenci listesini yükleyin.' : 'Öğrenci adına tıklayarak detaylı istatistik görün.'}</p>
+      <div class="grid" style="margin-top:12px">
+        <label class="fld">SINIF FİLTRESİ
+          <select id="sCls"><option value="">Tümü (${DB.students.length})</option>
+            ${clsList.map(c=>`<option ${studentFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="fld">ARA
+          <input id="sQ" value="${esc(studentFilter.q)}" placeholder="Ad veya soyad…">
+        </label>
+      </div>
+      ${isAdmin(CURRENT_USER) ? `
+      <div class="row">
+        <input id="nSoyad" placeholder="Soyadı" style="max-width:180px">
+        <input id="nAd" placeholder="Adı" style="max-width:180px">
+        <input id="nCls" placeholder="Sınıf (ör: 10-A)" style="max-width:130px">
+        <button class="btn primary" id="sAdd">➕ Tek Öğrenci Ekle</button>
+        <button class="btn" id="sImport" style="background:#fdf3e3;border-color:#d97706;color:#d97706">📎 Dosyadan Ekle</button>
+        <span class="hint" style="margin-left:auto">${list.length} kayıt</span>
+      </div>` : `<div class="row"><span class="hint" style="margin-left:auto">${list.length} kayıt listeleniyor</span></div>`}
+    </div>
+
+    ${list.length ? `
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>SNO</th><th>SINIF</th><th>ADI SOYADI</th><th>DURUM</th>${isAdmin(CURRENT_USER)?'<th style="text-align:right">İşlem</th>':''}</tr></thead>
+          <tbody>
+          ${list.map(s=>{
+            const st = warnMap[s.id];
+            const warn = st?.warnings.length;
+            return `<tr class="clickable" data-sopen="${s.id}">
+              <td class="num">${s.no}</td>
+              <td><span class="pill brand">${esc(s.sinif)}</span></td>
+              <td><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
+              <td>${warn ? st.warnings.map(w=>`<span class="pill bad" style="margin-right:4px">⚠️ ${esc(w.msg)}</span>`).join('') : `<span class="pill ok">✓</span>`}</td>
+              ${isAdmin(CURRENT_USER) ? `<td style="text-align:right;white-space:nowrap" onclick="event.stopPropagation()">
+                <button class="btn sm" data-sview="${s.id}">📊</button>
+                <button class="btn sm" data-sedit="${s.id}">✏️</button>
+                <button class="btn sm danger" data-sdel="${s.id}">🗑️</button>
+              </td>` : ''}
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : `<div class="card"><div class="empty">Öğrenci yok</div></div>`}
+  `;
+
+  document.getElementById('sCls').onchange = e=>{ studentFilter.cls=e.target.value; renderStudents(); };
+  document.getElementById('sQ').oninput = e=>{ studentFilter.q=e.target.value; renderStudents(); };
+
+  if(isAdmin(CURRENT_USER)){
+    document.getElementById('sAdd').onclick = ()=>{
+      const soyad = document.getElementById('nSoyad').value.trim();
+      const ad = document.getElementById('nAd').value.trim();
+      const sinifRaw = document.getElementById('nCls').value.trim();
+      if(!soyad){ alert('Soyadı giriniz.'); return; }
+      if(!sinifRaw){ alert('Sınıf giriniz (ör: 10-A).'); return; }
+      const sinif = normalizeClass(sinifRaw);
+      const no = studentsOf(sinif).reduce((m,s)=>Math.max(m,s.no),0)+1;
+      DB.students.push({ id: sinif+'#'+uid(), sinif, no, soyad, ad });
+      persist(); renderStudents();
+    };
+    document.getElementById('sImport').onclick = openStudentImport;
+  }
+
+  app.querySelectorAll('[data-sopen]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.sopen));
+  app.querySelectorAll('[data-sview]').forEach(b=>b.onclick=()=>openStudentStats(b.dataset.sview));
+  app.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{
+    const s = DB.students.find(x=>x.id===b.dataset.sdel);
+    if(!s) return;
+    if(!confirm(`${fullName(s)} silinsin mi?`)) return;
+    DB.students = DB.students.filter(x=>x.id!==s.id);
+    persist(); renderStudents();
+  });
+  app.querySelectorAll('[data-sedit]').forEach(b=>b.onclick=()=>{
+    const s = DB.students.find(x=>x.id===b.dataset.sedit);
+    if(!s) return;
+    const soyad = prompt('Soyadı:', s.soyad); if(soyad===null) return;
+    const ad = prompt('Adı:', s.ad); if(ad===null) return;
+    const sinif = prompt('Sınıfı:', s.sinif); if(sinif===null) return;
+    s.soyad=soyad.trim(); s.ad=ad.trim(); s.sinif=normalizeClass(sinif);
+    persist(); renderStudents();
+  });
+}
+
+/* =====================================================================
+   14) ÖĞRETMENLER — ROL YÖNETİMİ
+   ===================================================================== */
+function renderTeachers(){
+  const list = [...DB.teachers].sort((a,b)=>{
+    if(a.role === ROLE_ADMIN && b.role !== ROLE_ADMIN) return -1;
+    if(b.role === ROLE_ADMIN && a.role !== ROLE_ADMIN) return 1;
+    return a.ad.localeCompare(b.ad,'tr');
+  });
+
+  const admin = isAdmin(CURRENT_USER);
+  const adminCount = list.filter(t=>t.role === ROLE_ADMIN).length;
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>👨‍🏫 Öğretmen Kayıtları ${admin?'<span class="pill admin">👑 Yönetim Yetkisi</span>':''}</h3>
+      <p class="hint">${admin
+        ? 'Yeni öğretmen ekleyebilir, düzenleyebilir, silebilirsiniz. Ayrıca <b>rol değiştir</b> butonuyla diğer öğretmenlere <b>Yönetim</b> rolü verebilirsiniz.'
+        : 'Öğretmen listesini görüntülüyorsunuz. Düzenleme yetkisi yönetim rolündedir.'}</p>
+      <p class="hint" style="margin-top:4px">👑 <b>Yönetim rolü</b> = tüm kayıtları görür, öğretmen/ders/öğrenci ekleyip silebilir. <b>Öğretmen rolü</b> = sadece kendi kayıtlarını görür.</p>
+      ${admin ? `
+      <div class="row" style="margin-top:12px">
+        <input id="tAd" placeholder="Adı Soyadı" style="max-width:260px">
+        <input id="tBrans" placeholder="Branş (opsiyonel)" style="max-width:220px">
+        <button class="btn primary" id="tAdd">➕ Öğretmen Ekle</button>
+        <span class="hint" style="margin-left:auto">${list.length} öğretmen • ${adminCount} yönetim</span>
+      </div>` : `<div class="row"><span class="hint" style="margin-left:auto">${list.length} öğretmen</span></div>`}
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>#</th><th>ADI SOYADI</th><th>ROL</th><th>BRANŞ</th><th>Kayıt</th>
+            ${admin?'<th style="text-align:right">İşlem</th>':''}
+          </tr></thead>
+          <tbody>
+          ${list.length ? list.map((t,i)=>{
+            const cnt = DB.records.filter(r=>(r.teacher||'').toLowerCase()===t.ad.toLowerCase()).length;
+            const isAdminRow = t.role === ROLE_ADMIN;
+            const isMain = userKey(t.ad) === ADMIN_KEY;
+            return `<tr>
+              <td class="num">${i+1}</td>
+              <td><b>${esc(t.ad)}</b> ${isMain?'<span class="pill admin" style="margin-left:6px;font-size:10px">ASIL</span>':''}</td>
+              <td>${isAdminRow ? '<span class="pill admin">👑 YÖNETİM</span>' : '<span class="pill grey">Öğretmen</span>'}</td>
+              <td>${esc(t.brans||'—')}</td>
+              <td><span class="pill brand">${cnt}</span></td>
+              ${admin ? `<td style="text-align:right;white-space:nowrap">
+                ${isMain
+                  ? '<span class="hint" style="font-size:11px">Silinemez</span>'
+                  : `
+                    <button class="btn sm" data-trole="${t.id}" title="Rol değiştir">${isAdminRow?'⬇️ Öğretmen Yap':'⬆️ Yönetim Ver'}</button>
+                    <button class="btn sm" data-tedit="${t.id}">✏️</button>
+                    <button class="btn sm danger" data-tdel="${t.id}">🗑️</button>
+                  `}
+              </td>` : ''}
+            </tr>`;
+          }).join('') : `<tr><td colspan="${admin?6:5}" class="empty">Öğretmen kaydı yok.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  if(admin){
+    document.getElementById('tAdd').onclick = ()=>{
+      const ad = document.getElementById('tAd').value.trim().toUpperCase();
+      const brans = document.getElementById('tBrans').value.trim();
+      if(!ad){ alert('Adı Soyadı giriniz.'); return; }
+      if(teacherExists(ad)){ alert('⚠️ Bu öğretmen zaten kayıtlı (büyük/küçük harf farkı olsa bile).'); return; }
+      DB.teachers.push({ id: uid(), ad, brans, role: ROLE_TEACHER });
+      persist(); renderTeachers();
+    };
+
+    app.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{
+      const t = DB.teachers.find(x=>x.id===b.dataset.tdel);
+      if(!t) return;
+      if(userKey(t.ad)===ADMIN_KEY){ alert('Asıl yönetim kullanıcısı silinemez.'); return; }
+      if(!confirm(`${t.ad} silinsin mi?`)) return;
+      DB.teachers = DB.teachers.filter(x=>x.id!==t.id);
+      persist(); renderTeachers();
+    });
+
+    app.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=()=>{
+      const t = DB.teachers.find(x=>x.id===b.dataset.tedit);
+      if(!t) return;
+      const ad = prompt('Adı Soyadı:', t.ad); if(ad===null) return;
+      const newAd = ad.trim().toUpperCase();
+      if(!newAd){ alert('Boş olamaz.'); return; }
+      if(teacherExists(newAd, t.id)){ alert('⚠️ Bu isimle başka bir öğretmen zaten var.'); return; }
+      const brans = prompt('Branş:', t.brans||''); if(brans===null) return;
+      t.ad = newAd; t.brans = brans.trim();
+      persist(); renderTeachers();
+    });
+
+    /* ⭐ ROL DEĞİŞTİRME */
+    app.querySelectorAll('[data-trole]').forEach(b=>b.onclick=()=>{
+      const t = DB.teachers.find(x=>x.id===b.dataset.trole);
+      if(!t) return;
+      if(userKey(t.ad)===ADMIN_KEY){ alert('Asıl yönetim kullanıcısının rolü değiştirilemez.'); return; }
+
+      const newRole = t.role === ROLE_ADMIN ? ROLE_TEACHER : ROLE_ADMIN;
+      const msg = newRole === ROLE_ADMIN
+        ? `⚠️ <b>${esc(t.ad)}</b> kullanıcısına <b>YÖNETİM</b> rolü verilsin mi?<br><br>Tüm kayıtları görecek, öğretmen/ders/öğrenci ekleyip silebilecek.`
+        : `⚠️ <b>${esc(t.ad)}</b> kullanıcısının rolü <b>Öğretmen</b> olarak değiştirilsin mi?<br><br>Sadece kendi kayıtlarını görecek.`;
+
+      if(!confirm(msg.replace(/<[^>]+>/g,''))) return;
+      t.role = newRole;
+      persist();
+      renderTeachers();
+      alert(`✅ ${t.ad} artık "${newRole===ROLE_ADMIN?'Yönetim':'Öğretmen'}" rolünde.`);
+    });
+  }
+}
+
+/* =====================================================================
+   15) DERSLER
+   ===================================================================== */
+function renderCourses(){
+  if(!isAdmin(CURRENT_USER)){
+    app.innerHTML = `<div class="card"><div class="empty">🔒 Bu sayfayı yalnızca yönetim rolü görüntüleyebilir.</div></div>`;
+    return;
+  }
+  const list = [...DB.courses].sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>📚 Ders Kayıtları <span class="pill admin">👑 Yönetim</span></h3>
+      <p class="hint">Yeni ders ekleyebilir, düzenleyebilir veya silebilirsiniz. Tekrar eden dersler (büyük/küçük harf farkı olsa bile) engellenir.</p>
+      <div class="row" style="margin-top:12px">
+        <input id="cAd" placeholder="Ders Adı" style="max-width:300px">
+        <button class="btn primary" id="cAdd">➕ Ders Ekle</button>
+        <span class="hint" style="margin-left:auto">${list.length} ders</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>DERS ADI</th><th>Kullanım</th><th style="text-align:right">İşlem</th></tr></thead>
+          <tbody>
+          ${list.length ? list.map((c,i)=>{
+            const cnt = DB.records.filter(r=>normKey(r.ders)===normKey(c.ad)).length;
+            return `<tr>
+              <td class="num">${i+1}</td>
+              <td><b>${esc(c.ad)}</b></td>
+              <td><span class="pill brand">${cnt} kayıt</span></td>
+              <td style="text-align:right;white-space:nowrap">
+                <button class="btn sm" data-cedit="${c.id}">✏️</button>
+                <button class="btn sm danger" data-cdel="${c.id}">🗑️</button>
+              </td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="4" class="empty">Ders kaydı yok.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('cAdd').onclick = ()=>{
+    const ad = document.getElementById('cAd').value.trim().toUpperCase();
+    if(!ad){ alert('Ders adı giriniz.'); return; }
+    if(courseExists(ad)){ alert('⚠️ Bu ders zaten kayıtlı (büyük/küçük harf farkı olsa bile).'); return; }
+    DB.courses.push({ id: uid(), ad });
+    persist(); renderCourses();
+  };
+
+  app.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{
+    const c = DB.courses.find(x=>x.id===b.dataset.cdel);
+    if(!c) return;
+    const used = DB.records.filter(r=>normKey(r.ders)===normKey(c.ad)).length;
+    if(used > 0 && !confirm(`⚠️ Bu ders ${used} kayıtta kullanılıyor. Yine de silinsin mi?\n(Kayıtlar silinmez, sadece listeden kalkar)`)) return;
+    if(used === 0 && !confirm(`${c.ad} silinsin mi?`)) return;
+    DB.courses = DB.courses.filter(x=>x.id!==c.id);
+    persist(); renderCourses();
+  });
+  app.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>{
+    const c = DB.courses.find(x=>x.id===b.dataset.cedit);
+    if(!c) return;
+    const ad = prompt('Ders Adı:', c.ad); if(ad===null) return;
+    const newAd = ad.trim().toUpperCase();
+    if(!newAd){ alert('Boş olamaz.'); return; }
+    if(courseExists(newAd, c.id)){ alert('⚠️ Bu isimle başka bir ders zaten var.'); return; }
+    c.ad = newAd;
+    persist(); renderCourses();
+  });
+}
+
+/* =====================================================================
+   16) RAPORLAR
+   ===================================================================== */
+let reportFilter = { cls: '' };
+function renderReports(){
+  const clsList = classes();
+  if(!reportFilter.cls && clsList.length) reportFilter.cls = clsList[0];
+
+  const allWarn = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
+    .filter(x=>x.st.warnings.length>0)
+    .sort((a,b)=>{
+      const na=parseInt(a.s.sinif)||0, nb=parseInt(b.s.sinif)||0;
+      return na-nb || a.s.sinif.localeCompare(b.s.sinif) || (a.s.no-b.s.no);
+    });
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>📄 Raporlar</h3>
+      <p class="hint">Rapor önizleyin, ardından yazdırın. ${isAdmin(CURRENT_USER) ? 'Tüm kayıtlar dahil.' : 'Sadece kendi kayıtlarınız dahil.'}</p>
+      <div class="grid" style="margin-top:12px">
+        <label class="fld">SINIF SEÇİMİ
+          <select id="rCls">
+            ${clsList.map(c=>`<option ${reportFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="rClassBtn">🖨️ Sınıf Raporu</button>
+        <button class="btn danger" id="rWarnBtn">⚠️ Uyarı Raporu (${allWarn.length})</button>
+        <button class="btn ok" id="rAllBtn">📋 Tüm Sınıflar Özeti</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⚠️ Uyarı Veren Öğrenciler</h3>
+      <p class="hint">Devamsızlık &gt; ${ABSENCE_LIMIT} gün | Araç-gereç getirmeme &gt; ${MATERIAL_LIMIT} kez</p>
+      ${allWarn.length ? `<div class="tbl-wrap" style="margin-top:10px">
+        <table class="tbl">
+          <thead><tr><th>Sınıf</th><th>SNO</th><th>Adı Soyadı</th><th>Devamsızlık</th><th>Ar-G Yok</th><th>Uyarılar</th></tr></thead>
+          <tbody>${allWarn.map(({s,st})=>`
+            <tr class="clickable" data-warn="${s.id}">
+              <td><span class="pill brand">${esc(s.sinif)}</span></td>
+              <td class="num">${s.no}</td>
+              <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
+              <td>${st.yokCount > ABSENCE_LIMIT ? `<span class="pill bad">${st.yokCount}</span>` : st.yokCount}</td>
+              <td>${st.aracYokCount > MATERIAL_LIMIT ? `<span class="pill bad">${st.aracYokCount}</span>` : st.aracYokCount}</td>
+              <td>${st.warnings.map(w=>`<div style="font-size:12px;color:var(--bad)">• ${esc(w.msg)}</div>`).join('')}</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>` : `<div class="empty">Uyarı veren öğrenci yok.</div>`}
+    </div>
+  `;
+
+  document.getElementById('rCls').onchange = e=>{ reportFilter.cls=e.target.value; };
+  document.getElementById('rClassBtn').onclick = ()=>{
+    if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; }
+    previewClassReport(reportFilter.cls);
+  };
+  document.getElementById('rWarnBtn').onclick = previewWarnReport;
+  document.getElementById('rAllBtn').onclick = previewAllReport;
+
+  app.querySelectorAll('[data-warn]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.warn));
+}
+
+function previewClassReport(cls){
+  const students = studentsOf(cls);
+  const records = visibleRecords().filter(r=>r.cls===cls);
+  const stats = students.map(s=>({ s, st: getStudentStats(s.id) }));
+  const classStat = calcStats(records);
+
+  const rowsHtml = stats.map(s=>{
+    const warn = s.st.warnings.length ? '⚠️' : '';
+    const tone = v => v==null ? '' : barTone(v)==='g' ? 'color:var(--ok)' : barTone(v)==='o' ? 'color:var(--warn)' : 'color:var(--bad)';
+    return `<tr>
+      <td class="num">${s.s.no}</td>
+      <td class="name"><b>${esc(s.s.soyad)}</b> ${esc(s.s.ad)} ${warn}</td>
+      <td style="text-align:center;${tone(s.st.devamPct)}"><b>${pct(s.st.devamPct)}</b></td>
+      <td style="text-align:center;${tone(s.st.aracPct)}"><b>${pct(s.st.aracPct)}</b></td>
+      <td style="text-align:center;${tone(s.st.odevPct)}"><b>${pct(s.st.odevPct)}</b></td>
+      <td style="text-align:center;${tone(s.st.katilimPct)}"><b>${pct(s.st.katilimPct)}</b></td>
+      <td style="text-align:center;${s.st.yokCount>ABSENCE_LIMIT?'color:var(--bad);font-weight:800':''}">${s.st.yokCount}</td>
+      <td style="text-align:center;${s.st.aracYokCount>MATERIAL_LIMIT?'color:var(--bad);font-weight:800':''}">${s.st.aracYokCount}</td>
+      <td style="font-size:11px;color:var(--bad)">${s.st.warnings.map(w=>'• '+esc(w.msg)).join('<br>')}</td>
+    </tr>`;
+  }).join('');
+
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>🏫 Sınıf Raporu — ${esc(cls)}</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">SINIF RAPORU — ${esc(cls)} — ${fmtDate(todayStr())}</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="pill brand">Öğrenci: ${students.length}</span>
+      <span class="pill brand">Kayıt: ${records.length}</span>
+      <span class="pill ok">Devam: ${pct(classStat.devam)}</span>
+      <span class="pill warn">Ödev: ${pct(classStat.odev)}</span>
+      <span class="pill grey">Katılım: ${pct(classStat.katilim)}</span>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>SNO</th><th>ADI SOYADI</th><th>DEVAM</th><th>ARAÇ</th><th>ÖDEV</th><th>KATILIM</th><th>DEVAMSIZLIK</th><th>AR-G YOK</th><th>UYARI</th></tr></thead>
+      <tbody>${rowsHtml || '<tr><td colspan="9" class="empty">Öğrenci yok</td></tr>'}</tbody>
+    </table>
+  `);
+}
+
+function previewWarnReport(){
+  const all = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
+    .filter(x=>x.st.warnings.length>0)
+    .sort((a,b)=>{
+      const na=parseInt(a.s.sinif)||0, nb=parseInt(b.s.sinif)||0;
+      return na-nb || a.s.sinif.localeCompare(b.s.sinif) || (a.s.no-b.s.no);
+    });
+  const rows = all.map(({s,st})=>`
+    <tr>
+      <td><b>${esc(s.sinif)}</b></td>
+      <td class="num">${s.no}</td>
+      <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
+      <td style="text-align:center;${st.yokCount>ABSENCE_LIMIT?'color:var(--bad);font-weight:800':''}">${st.yokCount} gün</td>
+      <td style="text-align:center;${st.aracYokCount>MATERIAL_LIMIT?'color:var(--bad);font-weight:800':''}">${st.aracYokCount} kez</td>
+      <td style="font-size:11px;color:var(--bad)">${st.warnings.map(w=>'• '+esc(w.msg)).join('<br>')}</td>
+    </tr>`).join('');
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>⚠️ Uyarı Raporu</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">UYARI RAPORU — ${fmtDate(todayStr())}</div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>SINIF</th><th>SNO</th><th>ADI SOYADI</th><th>DEVAMSIZLIK</th><th>AR-G YOK</th><th>UYARILAR</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="6" class="empty">Uyarı veren öğrenci yok.</td></tr>'}</tbody>
+    </table>
+  `);
+}
+
+function previewAllReport(){
+  const rows = classes().map(c=>{
+    const studs = studentsOf(c);
+    const st = calcStats(visibleRecords().filter(r=>r.cls===c));
+    return `<tr>
+      <td><b>${esc(c)}</b></td>
+      <td style="text-align:center">${studs.length}</td>
+      <td style="text-align:center">${st.kayit}</td>
+      <td style="text-align:center">${pct(st.devam)}</td>
+      <td style="text-align:center">${pct(st.arac)}</td>
+      <td style="text-align:center">${pct(st.odev)}</td>
+      <td style="text-align:center">${pct(st.katilim)}</td>
+    </tr>`;
+  }).join('');
+  const warnCnt = DB.students.filter(s=>getStudentStats(s.id).warnings.length>0).length;
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>📋 Tüm Sınıflar Özet Raporu</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">TÜM SINIFLAR ÖZET — ${fmtDate(todayStr())}</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="pill brand">Toplam Öğrenci: ${DB.students.length}</span>
+      <span class="pill brand">Kayıt: ${visibleRecords().length}</span>
+      <span class="pill bad">Uyarılı: ${warnCnt}</span>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>SINIF</th><th>ÖĞRENCİ</th><th>KAYIT</th><th>DEVAM</th><th>ARAÇ</th><th>ÖDEV</th><th>KATILIM</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `);
+}
+
+/* =====================================================================
+   17) MODAL YÖNETİMİ
+   ===================================================================== */
+function showModal(inner){
+  const modal = document.getElementById('modalRoot');
+  modal.innerHTML = `<div class="modal-bg"><div class="modal-card">${inner}</div></div>`;
+  modal.classList.add('open');
+  modal.querySelector('.modal-bg').onclick = e=>{
+    if(e.target.classList.contains('modal-bg')) closeModal();
+  };
+}
+function closeModal(){
+  const modal = document.getElementById('modalRoot');
+  modal.classList.remove('open');
+  modal.innerHTML = '';
+}
+function printModal(){
+  document.body.classList.add('printing');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('printing'), 400);
+}
+
+/* =====================================================================
+   18) CSV
+   ===================================================================== */
+function exportCsv(list){
+  const head = ['Tarih','Sınıf','Ders','Öğretmen','No','Adı Soyadı','Devam','Araç-Gereç','Ödev','Derse Katılım','Düşünceler'];
+  const lines = [head.join(';')];
+  list.forEach(r=>{
+    const studs = studentsOf(r.cls);
+    studs.forEach((s,i)=>{
+      const e = (r.entries||{})[s.id];
+      if(!e) return;
+      lines.push([
+        fmtDate(r.tarih), r.cls, r.ders, r.teacher||'', i+1, fullName(s),
+        LABEL.devam[e.devam]||'', LABEL.arac[e.arac]||'', LABEL.odev[e.odev]||'',
+        LABEL.katilim[e.katilim]||'', (e.dusunce||'').replace(/[;\n]/g,' ')
+      ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';'));
+    });
+  });
+  download('ders_takip_arsiv_'+slugify(CURRENT_USER)+'_'+todayStr()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+function download(filename, text, type){
+  const blob = new Blob([text], {type: type||'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+}
+
+/* =====================================================================
+   19) YEDEK / PAYLAŞIM
+   ===================================================================== */
+document.getElementById('btnBackup').onclick = ()=>{
+  download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+};
+
+document.getElementById('btnRestore').onclick = ()=>document.getElementById('fileRestore').click();
+
+document.getElementById('fileRestore').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d.students || !Array.isArray(d.students)) throw new Error('Geçersiz yedek dosyası');
+      if(!confirm('⚠️ Mevcut tüm veriler SİLİNİP yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
+      DB = migrate(d);
+      persist(); alert('✅ Yedek geri yüklendi.'); render();
+    }catch(err){ alert('Hata: ' + err.message); }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+};
+
+document.getElementById('btnExportShare').onclick = ()=>{
+  const data = {
+    type: 'talgar_share', version: 3, createdAt: Date.now(),
+    date: todayStr(), teacher: CURRENT_USER,
+    teachers: DB.teachers, courses: DB.courses,
+    students: DB.students, records: visibleRecords()
+  };
+  download('talgar_paylasim_'+todayStr()+'_'+slugify(CURRENT_USER)+'.json', JSON.stringify(data, null, 2), 'application/json');
+};
+
+function computeShareDiff(d){
+  const newTeachers = [];
+  (d.teachers || []).forEach(t=>{
+    if(!t.ad) return;
+    if(!teacherExists(t.ad)) newTeachers.push({ ...t, role: t.role || ROLE_TEACHER });
+  });
+  const newCourses = [];
+  (d.courses || []).forEach(c=>{
+    if(!c.ad) return;
+    if(!courseExists(c.ad)) newCourses.push(c);
+  });
+  const newStudents = [];
+  (d.students || []).forEach(s=>{
+    if(!s.id && !s.soyad) return;
+    const sCls = normalizeClass(s.sinif);
+    const byId = DB.students.find(x => x.id && s.id && x.id === s.id);
+    const byName = DB.students.find(x => x.sinif === sCls && x.soyad === s.soyad && x.ad === s.ad);
+    if(!byId && !byName){ s.sinif = sCls; newStudents.push(s); }
+  });
+  const newRecords = [], sameIdRecords = [], conflictRecords = [];
+  (d.records || []).forEach(r=>{
+    if(!r || !r.cls || !r.ders) return;
+    r.cls = normalizeClass(r.cls);
+    const byId = r.id ? DB.records.find(x => x.id === r.id) : null;
+    if(byId){ sameIdRecords.push({ incoming:r, existing:byId }); return; }
+    const key = recordKey(r);
+    const byKey = DB.records.find(x => recordKey(x) === key);
+    if(byKey){ conflictRecords.push({ incoming:r, existing:byKey }); return; }
+    newRecords.push(r);
+  });
+  return { newTeachers, newCourses, newStudents, newRecords, sameIdRecords, conflictRecords };
+}
+
+document.getElementById('btnImportShare').onclick = ()=>document.getElementById('fileShareImport').click();
+
+document.getElementById('fileShareImport').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const d = JSON.parse(rd.result);
+      if(!d || typeof d !== 'object') throw new Error('Dosya okunamadı.');
+      if(d.type !== 'talgar_share' && !(Array.isArray(d.records) && Array.isArray(d.students))){
+        throw new Error('Geçersiz dosya.');
+      }
+      const diff = computeShareDiff(d);
+      showModal(`
+        <div class="modal-head">
+          <h3>📥 Paylaşım Dosyası İçe Aktarma</h3>
+          <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+        </div>
+        ${d.teacher ? `<p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">👨‍🏫 Gönderen: <b>${esc(d.teacher)}</b> — ${fmtDate(d.date||todayStr())}</p>` : ''}
+        <div class="sub-stats">
+          <div class="sub-stat"><div class="k">Yeni Kayıt</div><div class="v" style="color:var(--ok)">${diff.newRecords.length}</div></div>
+          <div class="sub-stat"><div class="k">Çakışan</div><div class="v" style="color:${diff.conflictRecords.length?'var(--warn)':'var(--muted)'}">${diff.conflictRecords.length}</div></div>
+          <div class="sub-stat"><div class="k">Yeni Öğretmen</div><div class="v" style="color:var(--ok)">${diff.newTeachers.length}</div></div>
+          <div class="sub-stat"><div class="k">Yeni Ders</div><div class="v" style="color:var(--ok)">${diff.newCourses.length}</div></div>
+          <div class="sub-stat"><div class="k">Yeni Öğrenci</div><div class="v" style="color:var(--ok)">${diff.newStudents.length}</div></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnApplyImport">✅ İçe Aktar</button>
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+      `);
+      document.getElementById('btnApplyImport').onclick = ()=>{
+        diff.newTeachers.forEach(t => DB.teachers.push(t));
+        diff.newCourses.forEach(c => DB.courses.push(c));
+        diff.newStudents.forEach(s => DB.students.push(s));
+        diff.sameIdRecords.forEach(({incoming, existing})=>{
+          const iT = incoming.updatedAt || incoming.createdAt || 0;
+          const eT = existing.updatedAt || existing.createdAt || 0;
+          if(iT > eT) Object.assign(existing, incoming);
+        });
+        diff.newRecords.forEach(r => DB.records.push(r));
+        closeModal(); persist();
+        alert(`✅ İçe aktarıldı.\nKayıt: ${diff.newRecords.length}\nÖğrenci: ${diff.newStudents.length}\nÖğretmen: ${diff.newTeachers.length}\nDers: ${diff.newCourses.length}`);
+        render();
+      };
+    }catch(err){ alert('Hata: ' + err.message); }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+};
+
+/* =====================================================================
+   20) ÖĞRENCİ DOSYADAN İÇE AKTARMA
+   ===================================================================== */
+let importStudents = [];
+
+function loadSheetJS(cb){
+  if(window.XLSX) return cb();
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  s.onload = () => cb();
+  s.onerror = () => alert('Excel kütüphanesi yüklenemedi. CSV/TXT kullanın.');
+  document.head.appendChild(s);
+}
+
+function openStudentImport(){
+  if(!isAdmin(CURRENT_USER)){ alert('Sadece yönetim rolü öğrenci ekleyebilir.'); return; }
+  const modal = document.getElementById('modalRoot');
+  modal.innerHTML = `
+    <div class="modal-bg">
+      <div class="modal-card" style="max-width:960px">
+        <div class="modal-head">
+          <h3>📎 Dosyadan / Metinden Öğrenci Ekle</h3>
+          <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+        </div>
+        <p class="hint" style="margin-bottom:12px">
+          <b>Formatlar:</b> Excel (.xlsx, .xls), CSV, TXT, TSV. Başlık: <code>Soyad / Ad / Sınıf / No</code>
+        </p>
+        <label class="fld">📁 DOSYA SEÇ
+          <input type="file" id="importFile" accept=".csv,.txt,.tsv,.xlsx,.xls"
+            style="padding:12px;border:2px dashed var(--brand);border-radius:10px;cursor:pointer;background:#f8fafe">
+        </label>
+        <div style="text-align:center;color:var(--muted);margin:12px 0;font-size:11px">— VEYA —</div>
+        <label class="fld">📋 METİN YAPIŞTIR
+          <textarea id="importText" rows="6" placeholder="Soyad;Ad;Sınıf&#10;АБИБОВ;РАВИЛЬ;11-D" style="font-family:monospace;font-size:12px"></textarea>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btnParseText">🔍 Önizle</button>
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+        <div id="importPreview"></div>
+      </div>
+    </div>`;
+  modal.classList.add('open');
+  modal.querySelector('.modal-bg').onclick = e=>{
+    if(e.target.classList.contains('modal-bg')) closeModal();
+  };
+  document.getElementById('importFile').onchange = handleStudentFile;
+  document.getElementById('btnParseText').onclick = ()=>{
+    const text = document.getElementById('importText').value;
+    if(!text.trim()){ alert('Metin boş.'); return; }
+    importStudents = parseStudentText(text);
+    renderImportPreview();
+  };
+}
+
+function handleStudentFile(e){
+  const file = e.target.files[0]; if(!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if(ext === 'xlsx' || ext === 'xls'){
+    loadSheetJS(()=>{
+      const reader = new FileReader();
+      reader.onload = ev=>{
+        try{
+          const data = new Uint8Array(ev.target.result);
+          const wb = XLSX.read(data, {type:'array'});
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+          const text = rows.map(r => r.map(c => String(c==null?'':c)).join('\t')).join('\n');
+          importStudents = parseStudentText(text);
+          renderImportPreview();
+        }catch(err){ alert('Excel hatası: ' + err.message); }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  } else {
+    const reader = new FileReader();
+    reader.onload = ev=>{ importStudents = parseStudentText(ev.target.result); renderImportPreview(); };
+    reader.readAsText(file, 'UTF-8');
+  }
+}
+
+function parseStudentText(text){
+  text = String(text||'').replace(/^\uFEFF/, '');
+  const lines = text.split(/\r?\n/).map(l=>l.replace(/\r$/,'').trim()).filter(l=>l.length>0);
+  if(!lines.length) return [];
+  const seps = ['\t',';',',','|'];
+  let sep = null;
+  for(const s of seps){ if(lines[0].includes(s)){ sep = s; break; } }
+  const rows = lines.map(line=>{
+    if(sep) return line.split(sep).map(x=>x.trim().replace(/^"|"$/g,'').trim());
+    return line.split(/\s+/).filter(x=>x);
+  });
+  const isHeader = rows[0].some(cell=>{
+    const l = String(cell).toLowerCase();
+    return l.includes('soyad')||l.includes('surname')||l.includes('фамилия')||
+      l==='ad'||l==='adı'||l.includes('name')||l.includes('имя')||
+      l.includes('sinif')||l.includes('sınıf')||l.includes('class')||l.includes('класс')||
+      l==='no'||l==='sno'||l.includes('numara');
+  });
+  let map = { soyad:0, ad:1, sinif:2, no:-1 };
+  if(isHeader){
+    map = { soyad:-1, ad:-1, sinif:-1, no:-1 };
+    rows[0].forEach((h,i)=>{
+      const l = String(h).toLowerCase().trim();
+      if(map.soyad===-1 && (l.includes('soyad')||l.includes('surname')||l.includes('фамилия'))) map.soyad=i;
+      else if(map.ad===-1 && (l==='ad'||l==='adı'||l.includes('name')||l.includes('имя'))) map.ad=i;
+      else if(map.sinif===-1 && (l.includes('sinif')||l.includes('sınıf')||l.includes('class')||l.includes('класс'))) map.sinif=i;
+      else if(map.no===-1 && (l==='no'||l==='sno'||l.includes('numara'))) map.no=i;
+    });
+  }
+  const dataRows = isHeader ? rows.slice(1) : rows;
+  return dataRows.map(r=>{
+    if(r.length === 0) return null;
+    if(isHeader){
+      return {
+        soyad: map.soyad>=0 ? (r[map.soyad]||'') : '',
+        ad: map.ad>=0 ? (r[map.ad]||'') : '',
+        sinif: map.sinif>=0 ? normalizeClass(r[map.sinif]||'') : '',
+        no: map.no>=0 ? parseInt(r[map.no])||null : null
+      };
+    }
+    if(r.length === 1){
+      const p = r[0].split(/\s+/);
+      return { soyad:p[0]||'', ad:p.slice(1).join(' '), sinif:'', no:null };
+    }
+    if(r.length === 2){ return { soyad:r[0], ad:r[1], sinif:'', no:null }; }
+    return { soyad:r[0], ad:r[1], sinif:normalizeClass(r[2]||''), no:null };
+  }).filter(s=>s && (s.soyad||s.ad));
+}
+
+function renderImportPreview(){
+  const el = document.getElementById('importPreview');
+  if(!el) return;
+  if(!importStudents.length){
+    el.innerHTML = `<div class="empty" style="margin-top:16px">Hiç öğrenci algılanamadı.</div>`;
+    return;
+  }
+  const classList = classes();
+  const defCls = classList[0] || '';
+
+  el.innerHTML = `
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+      <h3 style="font-size:14px;margin-bottom:10px">👁️ Önizleme — ${importStudents.length} öğrenci</h3>
+      <div class="grid" style="margin-bottom:12px">
+        <label class="fld">Varsayılan Sınıf
+          <select id="impDefaultCls">
+            ${classList.length ? classList.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('') : ''}
+            <option value="__new__">➕ Yeni sınıf…</option>
+          </select>
+        </label>
+        <label class="fld" id="newClsWrap">Yeni Sınıf Adı
+          <input id="impNewCls" placeholder="Örn: 10-A">
+        </label>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:10px;cursor:pointer">
+        <input type="checkbox" id="impForceCls" style="width:auto">
+        Tüm öğrencileri varsayılan sınıfa ata
+      </label>
+      <div class="tbl-wrap" style="max-height:360px;overflow:auto">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>SOYADI</th><th>ADI</th><th>SINIF</th><th>DURUM</th></tr></thead>
+          <tbody id="impPreviewBody"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ok" id="btnDoImport">✅ İçe Aktar</button>
+        <button class="btn" onclick="closeModal()">İptal</button>
+        <span class="hint" id="impSummary" style="margin-left:auto"></span>
+      </div>
+    </div>
+  `;
+  renderImportTable();
+
+  const defClsSel = document.getElementById('impDefaultCls');
+  const newClsWrap = document.getElementById('newClsWrap');
+  if(classList.length){ defClsSel.value = defCls; newClsWrap.style.display='none'; }
+  else { defClsSel.value = '__new__'; newClsWrap.style.display=''; }
+
+  defClsSel.onchange = ()=>{ newClsWrap.style.display = defClsSel.value === '__new__' ? '' : 'none'; renderImportTable(); };
+  document.getElementById('impNewCls').oninput = renderImportTable;
+  document.getElementById('impForceCls').onchange = ()=>{
+    if(document.getElementById('impForceCls').checked){
+      importStudents.forEach(s=>{ s.sinif = getSelCls(); });
+      renderImportTable();
+    }
+  };
+
+  function getSelCls(){
+    const v = defClsSel.value;
+    if(v === '__new__') return normalizeClass(document.getElementById('impNewCls').value);
+    return normalizeClass(v);
+  }
+
+  document.getElementById('btnDoImport').onclick = ()=>{
+    const defClass = getSelCls();
+    if(!defClass){ alert('Varsayılan sınıf girin.'); return; }
+    let added = 0, skipped = 0;
+    importStudents.forEach(s=>{
+      const cls = normalizeClass(s.sinif || defClass);
+      const soyad = (s.soyad||'').trim();
+      const ad = (s.ad||'').trim();
+      if(!cls || !soyad){ skipped++; return; }
+      if(DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(soyad) && normKey(x.ad)===normKey(ad))){ skipped++; return; }
+      const no = studentsOf(cls).reduce((m,x)=>Math.max(m,x.no||0),0)+1;
+      DB.students.push({ id: cls+'#'+uid(), sinif: cls, no, soyad, ad });
+      added++;
+    });
+    persist(); closeModal();
+    alert(`✅ ${added} öğrenci eklendi.\n${skipped} atlandı.`);
+    renderStudents();
+  };
+}
+
+function renderImportTable(){
+  const body = document.getElementById('impPreviewBody');
+  if(!body) return;
+  const defClass = (()=>{
+    const sel = document.getElementById('impDefaultCls');
+    if(!sel) return '';
+    if(sel.value === '__new__') return normalizeClass(document.getElementById('impNewCls').value);
+    return normalizeClass(sel.value);
+  })();
+  body.innerHTML = importStudents.map((s,i)=>{
+    const cls = normalizeClass(s.sinif || defClass);
+    const dup = DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad));
+    const status = !s.soyad ? '<span class="pill bad">Soyadı boş</span>'
+      : !cls ? '<span class="pill warn">Sınıf seçilmedi</span>'
+      : dup ? '<span class="pill warn">Zaten var</span>'
+      : '<span class="pill ok">✓ Eklenecek</span>';
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td><input data-i="${i}" data-f="soyad" value="${esc(s.soyad)}" style="font-size:12px;padding:4px 6px"></td>
+      <td><input data-i="${i}" data-f="ad" value="${esc(s.ad)}" style="font-size:12px;padding:4px 6px"></td>
+      <td><input data-i="${i}" data-f="sinif" value="${esc(cls||'')}" style="font-size:12px;padding:4px 6px;width:80px"></td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('input[data-i]').forEach(inp=>{
+    inp.oninput = ()=>{
+      const i = parseInt(inp.dataset.i);
+      const f = inp.dataset.f;
+      importStudents[i][f] = (f === 'sinif') ? normalizeClass(inp.value) : inp.value;
+      const tr = inp.closest('tr');
+      const s = importStudents[i];
+      const cls = normalizeClass(s.sinif || defClass);
+      const dup = DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad));
+      const status = !s.soyad ? '<span class="pill bad">Soyadı boş</span>'
+        : !cls ? '<span class="pill warn">Sınıf seçilmedi</span>'
+        : dup ? '<span class="pill warn">Zaten var</span>'
+        : '<span class="pill ok">✓ Eklenecek</span>';
+      tr.lastElementChild.innerHTML = status;
+    };
+  });
+  const summary = document.getElementById('impSummary');
+  if(summary){
+    const willAdd = importStudents.filter(s=>{
+      const cls = normalizeClass(s.sinif || defClass);
+      if(!cls || !s.soyad) return false;
+      return !DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad));
+    }).length;
+    summary.textContent = `${willAdd} eklenecek, ${importStudents.length - willAdd} atlanacak`;
+  }
+}
+
+/* =====================================================================
+   21) GİRİŞ / ÇIKIŞ
+   ===================================================================== */
+function showLogin(){
+  const screen = document.getElementById('loginScreen');
+  screen.classList.remove('hidden');
+  const sel = document.getElementById('loginSelect');
+  const input = document.getElementById('loginInput');
+
+  /* ENGİN EREN her zaman başta */
+  const list = teacherNames().sort((a,b)=>{
+    if(userKey(a) === ADMIN_KEY) return -1;
+    if(userKey(b) === ADMIN_KEY) return 1;
+    return a.localeCompare(b,'tr');
+  });
+
+  sel.innerHTML = list.map(n => {
+    const rec = getUserRecord(n);
+    const roleTag = rec && rec.role === ROLE_ADMIN ? '  👑 (Yönetim)' : '';
+    return `<option value="${esc(n)}">${esc(n)}${roleTag}</option>`;
+  }).join('');
+
+  sel.value = ADMIN_NAME;
+  input.value = '';
+
+  document.getElementById('btnLoginSelect').onclick = ()=> doLogin(sel.value);
+  document.getElementById('btnLoginInput').onclick = ()=>{
+    const name = input.value.trim();
+    if(!name){ alert('Lütfen adınızı yazın.'); return; }
+    doLogin(name);
+  };
+  input.onkeydown = (e) => {
+    if(e.key === 'Enter') document.getElementById('btnLoginInput').click();
+  };
+}
+
+function doLogin(rawName){
+  if(!rawName){ alert('Kullanıcı adı boş olamaz.'); return; }
+
+  let name = String(rawName).trim().replace(/\s+/g,' ').toUpperCase();
+
+  /* ENGİN EREN her zaman asıl admin */
+  if(userKey(name) === ADMIN_KEY){
+    name = ADMIN_NAME;
+  }
+
+  CURRENT_USER = name;
+  saveSession(name);
+
+  /* Yeni isim ise öğretmen listesine ekle (rol: öğretmen) */
+  if(!teacherExists(name)){
+    const newRole = userKey(name) === ADMIN_KEY ? ROLE_ADMIN : ROLE_TEACHER;
+    DB.teachers.push({ id: uid(), ad: name, brans:'', role: newRole });
+    persist();
+  }
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  updateUserBadge();
+  render();
+
+  const role = getUserRole(name);
+  if(role === ROLE_ADMIN){
+    console.log('%c👑 YÖNETİM olarak giriş yapıldı: ' + name, 'color:#16a34a;font-weight:bold;font-size:14px;padding:4px;background:#e7f7ee;');
+  } else {
+    console.log('%c👤 Öğretmen olarak giriş yapıldı: ' + name, 'color:#6b7789;font-weight:bold');
+  }
+}
+
+function logout(){
+  if(!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
+  clearSession();
+  CURRENT_USER = null;
+  document.getElementById('app').innerHTML = '';
+  showLogin();
+}
+
+function updateUserBadge(){
+  const el = document.getElementById('userName');
+  const role = document.getElementById('userRole');
+  if(!el || !CURRENT_USER) return;
+  el.textContent = CURRENT_USER;
+  const userRole = getUserRole(CURRENT_USER);
+  if(userRole === ROLE_ADMIN){
+    role.textContent = '👑 YÖNETİM';
+    role.classList.add('admin');
+  }else{
+    role.textContent = 'Öğretmen';
+    role.classList.remove('admin');
+  }
+}
+
+document.getElementById('btnLogout').onclick = logout;
+
+/* =====================================================================
+   22) BAŞLAT
+   ===================================================================== */
+(function init(){
+  const session = loadSession();
+  if(session){
+    CURRENT_USER = session;
+    document.getElementById('loginScreen').classList.add('hidden');
+    updateUserBadge();
+    render();
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
