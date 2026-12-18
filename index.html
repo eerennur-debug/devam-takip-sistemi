@@ -36,6 +36,7 @@ h1,h2,h3,h4{margin:0 0 8px}
 .login-card .divider::before,.login-card .divider::after{content:'';flex:1;height:1px;background:var(--line)}
 .login-card .info{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
 .login-card .info b{color:var(--brand)}
+.login-card .pin-hint{font-size:11px;color:var(--warn);margin-top:6px;font-weight:600}
 
 header.topbar{background:linear-gradient(135deg,#12306b,#1f6feb);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 2px 14px rgba(18,48,107,.25)}
 header.topbar .brand{display:flex;align-items:center;gap:12px}
@@ -129,7 +130,6 @@ tr.clickable:hover{background:var(--brand-soft)!important}
 .sub-stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
 .sub-stat .v{font-size:20px;font-weight:800;margin-top:3px}
 
-/* ⭐ Ders programı hücre stilleri */
 .sch-cell{cursor:pointer;transition:all .15s;border-radius:6px;border:2px solid transparent;position:relative}
 .sch-cell.empty-slot{background:#fafcff;border-style:dashed;border-color:#cbd5e1}
 .sch-cell.empty-slot:hover{background:#e0ecff;border-color:var(--brand)}
@@ -150,7 +150,6 @@ tr.clickable:hover{background:var(--brand-soft)!important}
 .sch-cell .lesson-info b{display:block;font-size:12px;line-height:1.2}
 .sch-cell .lesson-info .cls{color:var(--brand);font-weight:700;font-size:11.5px}
 
-/* Hafta seçici */
 .week-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .week-nav button{padding:6px 12px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
 .week-nav button:hover{background:var(--brand-soft);border-color:var(--brand)}
@@ -160,18 +159,15 @@ tr.clickable:hover{background:var(--brand-soft)!important}
 .week-summary .s-item b{font-weight:700}
 .holiday-banner{background:var(--purple-soft);border-left:4px solid var(--purple);padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:13px;color:var(--purple);font-weight:600}
 
-/* İstatistik bilgilendirme */
 .info-banner{background:#e8f0fe;border-left:4px solid var(--brand);padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:12.5px;line-height:1.6;color:#12306b}
 .info-banner b{font-weight:700}
 .info-banner ul{margin:6px 0 0;padding-left:20px}
 .info-banner li{padding:2px 0}
 
-/* Toplu işaretleme butonu */
 th.col-action{position:relative}
 .col-all-btn{display:block;width:100%;margin-top:6px;padding:3px 6px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:6px;cursor:pointer;font-size:9px;font-weight:700;letter-spacing:.2px;text-transform:none}
 .col-all-btn:hover{background:var(--brand);color:#fff}
 
-/* Mobil program görünümü */
 .mobile-program{display:none}
 @media (max-width:720px){
   .desktop-program{display:none}
@@ -190,6 +186,21 @@ th.col-action{position:relative}
   table.tbl{font-size:12px}
   .seg button{padding:4px 6px;font-size:10.5px;min-width:22px}
 }
+
+/* ⭐ PIN girişi için */
+.pin-input{
+  font-size:28px !important;letter-spacing:12px !important;text-align:center !important;
+  font-family:'Courier New',monospace !important;font-weight:800 !important;
+  padding:14px !important;background:#fff !important;
+}
+.pin-boxes{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.pin-boxes input{
+  width:52px;height:56px;font-size:24px;text-align:center;font-weight:800;
+  border:2px solid var(--line);border-radius:10px;background:#fbfcfe;
+  font-family:'Courier New',monospace;
+}
+.pin-boxes input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.pin-boxes input.filled{border-color:var(--ok);background:var(--ok-soft)}
 
 @media print{
   body.printing header.topbar,body.printing nav.tabs,body.printing #app{display:none!important}
@@ -224,7 +235,10 @@ th.col-action{position:relative}
       <input id="loginInput" placeholder="Örn: ALİ ALTINTAŞ">
     </div>
     <button id="btnLoginInput" style="background:#475569">✍️ Yazdığım İsimle Giriş Yap</button>
-    <div class="info">👑 Yönetim: <b>ENGİN EREN</b></div>
+    <div class="info">
+      👑 Yönetim: <b>ENGİN EREN</b>
+      <div class="pin-hint">🔐 Yönetim girişi PIN ile yapılır</div>
+    </div>
   </div>
 </div>
 
@@ -242,8 +256,10 @@ th.col-action{position:relative}
       <span class="role" id="userRole">Öğretmen</span>
       <button id="btnLogout">Çıkış</button>
     </div>
-    <button id="btnBackup">💾 Tam Yedek</button>
-    <button id="btnRestore">📂 Yedek Yükle</button>
+    <!-- ⭐ Yedek butonları sadece yönetici için -->
+    <button id="btnBackup" data-admin-only>💾 Tam Yedek</button>
+    <button id="btnRestore" data-admin-only>📂 Yedek Yükle</button>
+    <!-- Paylaşım butonları herkes için -->
     <button id="btnExportShare" class="share">📤 Paylaşım</button>
     <button id="btnImportShare" class="share">📥 İçe Aktar</button>
     <input type="file" id="fileRestore" accept="application/json" hidden>
@@ -276,16 +292,16 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_NAME = 'ENGİN EREN';
 const ADMIN_KEY  = 'engineren';
+const ADMIN_PIN  = '112233';   /* ⭐ Yönetim girişi PIN */
 const ROLE_ADMIN = 'admin';
 const ROLE_TEACHER = 'teacher';
-const SESSION_KEY = 'talgar_session_v5';
+const SESSION_KEY = 'talgar_session_v6';
 const ABSENCE_LIMIT = 5;
 const MATERIAL_LIMIT = 3;
 
-/* ⭐ Varsayılan takvim ayarları */
 const DEFAULT_SETTINGS = {
-  yearStart: '2026-09-25',      // Ders yılı başlangıcı (ilk gün)
-  yearEnd:   '2027-05-25',      // Ders yılı bitişi
+  yearStart: '2026-09-25',
+  yearEnd:   '2027-05-25',
   holidays: [
     { name: 'Kış Tatili', start: '2026-12-26', end: '2027-01-10' },
     { name: 'Bahar Tatili', start: '2027-03-20', end: '2027-03-28' }
@@ -342,7 +358,6 @@ function normalizeClass(cls){
   return c;
 }
 
-/* ⭐ Tarih yardımcıları */
 function dateToStr(d){
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
@@ -353,26 +368,22 @@ const todayStr = () => dateToStr(new Date());
 function addDays(d, n){
   const r = new Date(d); r.setDate(r.getDate()+n); return r;
 }
-/* Haftanın pazartesi tarihi */
 function getMonday(dateStr){
   const d = strToDate(dateStr);
-  const dow = d.getDay(); /* 0=Pazar, 1=Pazartesi, ..., 6=Cumartesi */
-  const diff = dow === 0 ? -6 : 1 - dow; /* Pazartesi=0, Pazar=-6 */
+  const dow = d.getDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
   return dateToStr(addDays(d, diff));
 }
-/* Hafta numarası: eğitim yılı başlangıcına göre */
 function getWeekNumber(dateStr, settings){
   const start = strToDate(getMonday(settings.yearStart));
   const target = strToDate(getMonday(dateStr));
   const diffDays = Math.round((target - start) / (1000*60*60*24));
   return Math.floor(diffDays / 7) + 1;
 }
-/* Hafta numarasından pazartesi tarihi */
 function getWeekStart(weekNum, settings){
   const start = strToDate(getMonday(settings.yearStart));
   return dateToStr(addDays(start, (weekNum - 1) * 7));
 }
-/* Belirli bir tarih tatilde mi? */
 function isHoliday(dateStr, settings){
   if(!settings.holidays) return null;
   for(const h of settings.holidays){
@@ -380,7 +391,6 @@ function isHoliday(dateStr, settings){
   }
   return null;
 }
-/* Toplam hafta sayısı */
 function getTotalWeeks(settings){
   const start = strToDate(settings.yearStart);
   const end = strToDate(settings.yearEnd);
@@ -401,11 +411,9 @@ function migrate(d){
   if(!Array.isArray(d.records)) d.records = [];
   if(!Array.isArray(d.schedules)) d.schedules = [];
 
-  /* ⭐ Ayarlar yoksa varsayılanları koy */
   if(!d.settings || typeof d.settings !== 'object'){
     d.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
   } else {
-    /* Eksik alanları tamamla */
     if(!d.settings.yearStart) d.settings.yearStart = DEFAULT_SETTINGS.yearStart;
     if(!d.settings.yearEnd) d.settings.yearEnd = DEFAULT_SETTINGS.yearEnd;
     if(!Array.isArray(d.settings.holidays)) d.settings.holidays = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.holidays));
@@ -474,7 +482,7 @@ async function sbLoadAll(){
     teachers, courses, students,
     records: records.map(r => ({ id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher, entries: r.entries||{}, createdAt: r.created_at, updatedAt: r.updated_at })),
     schedules: schedules,
-    settings: null, /* migrate halledecek */
+    settings: null,
     _v: 7
   };
   DB = migrate(DB);
@@ -623,6 +631,11 @@ function render(){
   tabs.querySelector('[data-view="courses"]').style.display = admin ? '' : 'none';
   tabs.querySelector('[data-view="settings"]').style.display = admin ? '' : 'none';
 
+  /* ⭐ Yedek butonları sadece yönetici için görünür */
+  document.querySelectorAll('[data-admin-only]').forEach(el=>{
+    el.style.display = admin ? '' : 'none';
+  });
+
   if(currentView==='dashboard') renderDashboard();
   else if(currentView==='form') renderForm();
   else if(currentView==='schedule') renderSchedule();
@@ -635,7 +648,7 @@ function render(){
 }
 
 /* =====================================================================
-   5) DERS PROGRAMI — YENİ: Hafta seçici + tıklama davranışı
+   5) DERS PROGRAMI
    ===================================================================== */
 let scheduleFilter = { teacher: '', week: null };
 
@@ -656,21 +669,17 @@ function renderSchedule(){
   const weekStartDate = strToDate(weekStart);
   const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
   const dayDates = days.map((d, i) => dateToStr(addDays(weekStartDate, i)));
-  const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const periods = [1 , 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const mySchedules = DB.schedules.filter(s => normKey(s.teacher) === normKey(scheduleFilter.teacher));
-
-  /* Hafta tatilde mi? */
   const holidayInfo = isHoliday(weekStart, settings);
 
-  /* Bu haftanın ders kayıtları (öğretmen + tarih aralığı) */
   const weekRecords = DB.records.filter(r => {
     const recDate = r.tarih;
     const inRange = recDate >= weekStart && recDate <= dateToStr(addDays(weekStartDate, 4));
     return inRange && normKey(r.teacher) === normKey(scheduleFilter.teacher);
   });
 
-  /* Özet hesapla */
   let totalLessons = 0, doneLessons = 0, missingLessons = 0;
   days.forEach((d, i) => {
     periods.forEach(p => {
@@ -683,7 +692,6 @@ function renderSchedule(){
     });
   });
 
-  /* Bugünün tarihi ile karşılaştırma */
   const today = todayStr();
   const isFutureWeek = weekStart > today;
   const isPastWeek = dateToStr(addDays(weekStartDate, 4)) < today;
@@ -699,7 +707,6 @@ function renderSchedule(){
         </label>
       </div>
 
-      <!-- ⭐ Hafta seçici -->
       <div class="week-nav" style="margin-top:14px">
         <button id="weekPrev">◀ Önceki Hafta</button>
         <select id="weekSelect" class="week-select">
@@ -716,7 +723,6 @@ function renderSchedule(){
         <button id="weekToday" style="background:var(--brand);color:#fff;border-color:var(--brand)">📍 Bu Hafta</button>
       </div>
 
-      <!-- ⭐ Hafta özeti -->
       ${!holidayInfo ? `
       <div class="week-summary">
         <div class="s-item"><span>📚 Toplam ders:</span> <b>${totalLessons}</b></div>
@@ -735,7 +741,6 @@ function renderSchedule(){
       </div>
     </div>
 
-    <!-- ⭐ Masaüstü görünüm: Haftalık çizelge -->
     <div class="card desktop-program">
       <div class="tbl-wrap">
         <table class="tbl" style="text-align:center;min-width:800px">
@@ -753,19 +758,16 @@ function renderSchedule(){
                   const lesson = mySchedules.find(s => s.day === d && parseInt(s.period) === p);
                   const recDate = dayDates[i];
 
-                  /* ⭐ Tatil haftası */
                   if(holidayInfo){
                     return `<td class="sch-cell status-holiday" style="padding:8px;min-height:60px">
                       <span style="font-size:11px;color:var(--purple)">🎉 Tatil</span>
                     </td>`;
                   }
 
-                  /* ⭐ Boş hücre */
                   if(!lesson){
                     return `<td class="sch-cell empty-slot" data-day="${d}" data-period="${p}" data-date="${recDate}" style="padding:8px;min-height:60px" title="Ders eklemek için tıklayın"></td>`;
                   }
 
-                  /* ⭐ Ders var: kayıt girildi mi? */
                   const existing = weekRecords.find(r => r.tarih === recDate && normKey(r.ders) === normKey(lesson.subject) && r.cls === lesson.cls);
                   let status = '', badge = '', cssClass = 'has-lesson', statusText = '';
                   if(existing){
@@ -805,7 +807,6 @@ function renderSchedule(){
       </div>
     </div>
 
-    <!-- ⭐ Mobil görünüm: Dikey liste -->
     <div class="card mobile-program">
       ${days.map((d, i) => {
         const dayLessons = mySchedules.filter(s => s.day === d).sort((a,b) => parseInt(a.period) - parseInt(b.period));
@@ -836,7 +837,6 @@ function renderSchedule(){
     </div>
   `;
 
-  /* Event handlers */
   document.getElementById('schTeacher').onchange = e => { scheduleFilter.teacher = e.target.value; renderSchedule(); };
   document.getElementById('weekSelect').onchange = e => { scheduleFilter.week = parseInt(e.target.value); renderSchedule(); };
   document.getElementById('weekPrev').onclick = () => { scheduleFilter.week = Math.max(1, scheduleFilter.week - 1); renderSchedule(); };
@@ -859,7 +859,6 @@ function renderSchedule(){
     };
   }
 
-  /* ⭐ Hücre tıklama — ders ekleme / takip formuna gitme / kaydı görüntüleme */
   app.querySelectorAll('.sch-cell, .mobile-lesson').forEach(cell => {
     cell.onclick = () => {
       const day = cell.dataset.day;
@@ -870,7 +869,6 @@ function renderSchedule(){
 
       if(holidayInfo){ alert('🎉 Bu hafta tatil. Ders girişi yapılamaz.'); return; }
 
-      /* Ders yoksa: ders ekle */
       if(!lessonId){
         if(!canEditSchedule(scheduleFilter.teacher)){ alert('Bu programı düzenleme yetkiniz yok.'); return; }
         openScheduleEdit({
@@ -880,22 +878,18 @@ function renderSchedule(){
         return;
       }
 
-      /* Kayıt varsa: görüntüle */
       if(recordId){
         openRecord(recordId);
         return;
       }
 
-      /* Kayıt yoksa: takip formuna git */
       const lesson = DB.schedules.find(s => s.id === lessonId);
       if(!lesson) return;
 
-      /* Geçmiş hafta + admin değilse engelle */
       if(isPastWeek && !isAdmin(CURRENT_USER)){
         alert('⚠️ Geçmiş haftalara sadece yönetici kayıt girebilir.'); return;
       }
 
-      /* Takip formunu önceden doldurarak aç */
       FS = {
         editId: null,
         cls: lesson.cls,
@@ -903,7 +897,7 @@ function renderSchedule(){
         teacher: lesson.teacher,
         tarih: recDate,
         entries: {},
-        fromSchedule: true  /* ⭐ Kaydet sonrası programa dönmek için */
+        fromSchedule: true
       };
       currentView = 'form';
       [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='form'));
@@ -912,13 +906,11 @@ function renderSchedule(){
   });
 }
 
-/* ⭐ Program düzenleme yetkisi */
 function canEditSchedule(teacher){
   if(isAdmin(CURRENT_USER)) return true;
   return normKey(teacher) === normKey(CURRENT_USER);
 }
 
-/* ⭐ Ders ekleme/düzenleme modalı */
 function openScheduleEdit(lesson){
   const isNew = !lesson.id;
   const courses = courseNames();
@@ -989,7 +981,6 @@ function openScheduleEdit(lesson){
   }
 }
 
-/* ⭐ Ders programı yazdırma — hafta bilgisiyle */
 function printSchedule(teacher, week){
   const settings = DB.settings;
   const mySchedules = DB.schedules.filter(s => normKey(s.teacher) === normKey(teacher));
@@ -1158,7 +1149,16 @@ function renderDashboard(){
       </div>
     </div>
 
-    
+    <div class="info-banner">
+      <b>📌 Bu Sayfa Ne Gösterir?</b>
+      <ul>
+        <li><b>Toplam Öğrenci / Öğretmen / Ders Kaydı:</b> Sistemdeki genel sayılar</li>
+        <li><b>Genel Devam:</b> (Var + 0,5 × Geç) / (Var + Geç + Yok) formülü — izinliler hesaba katılmaz</li>
+        <li><b>Devamsızlık Hesabı:</b> Aynı günde <b>2+ "Yok" = 1 Tam Gün</b>, <b>1 "Yok" = 0,5 Yarım Gün</b></li>
+        <li><b>⚠️ Uyarı:</b> Devamsızlığı <b>${ABSENCE_LIMIT} günü</b> veya araç-gereç getirmemesi <b>${MATERIAL_LIMIT} kezden</b> fazla öğrenciler</li>
+        <li><b>📅 Ders Yılı:</b> ${fmtDate(DB.settings.yearStart)} – ${fmtDate(DB.settings.yearEnd)}</li>
+      </ul>
+    </div>
 
     <div class="stats">
       <div class="stat"><div class="k">Toplam Öğrenci</div><div class="v">${DB.students.length}</div><div class="s">${cls.length} sınıf</div></div>
@@ -1261,7 +1261,7 @@ function barCell(v){
 }
 
 /* =====================================================================
-   7) DERS TAKİP FORMU — Program'dan gelince "Programa Dön" butonu
+   7) DERS TAKİP FORMU
    ===================================================================== */
 let FS = null;
 function newFormState(cls){
@@ -1355,7 +1355,6 @@ function renderForm(){
   document.getElementById('btnReset').onclick = ()=>{ FS = newFormState(FS.cls); renderForm(); };
   document.getElementById('btnSave').onclick = ()=>saveRecord(false);
 
-  /* ⭐ Program'dan gelindiyse "Kaydet ve Dön" butonu */
   if(FS.fromSchedule){
     document.getElementById('btnSaveReturn').onclick = ()=>saveRecord(true);
   }
@@ -1491,7 +1490,6 @@ async function saveRecord(returnToSchedule, skipDupCheck){
   }
   await persist();
 
-  /* ⭐ Programa dön */
   if(returnToSchedule){
     FS = null;
     currentView = 'schedule';
@@ -2035,7 +2033,7 @@ function previewWarnReport(){
 }
 
 /* =====================================================================
-   9) AYARLAR — ⭐ YENİ
+   9) AYARLAR
    ===================================================================== */
 function renderSettings(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
@@ -2044,7 +2042,6 @@ function renderSettings(){
   app.innerHTML = `
     <div class="card">
       <h3>⚙️ Takvim Ayarları</h3>
-      <p class="hint">Ders yılı başlangıcı, bitişi ve tatilleri buradan yönetebilirsiniz.</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">DERS YILI BAŞLANGICI
           <input type="date" id="setYearStart" value="${esc(s.yearStart)}">
@@ -2060,7 +2057,6 @@ function renderSettings(){
 
     <div class="card">
       <h3>🎉 Tatil Haftaları</h3>
-      <p class="hint">Tatil haftalarında ders girişi yapılamaz ve programda "Tatil" olarak görünür.</p>
       <div class="tbl-wrap" style="margin-top:12px">
         <table class="tbl">
           <thead><tr><th>Tatil Adı</th><th>Başlangıç</th><th>Bitiş</th><th style="text-align:right">İşlem</th></tr></thead>
@@ -2190,9 +2186,17 @@ function exportCsv(list){
   download('ders_takip_arsiv_'+slugify(CURRENT_USER)+'_'+todayStr()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
 
-document.getElementById('btnBackup').onclick = ()=>{ download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json'); };
-document.getElementById('btnRestore').onclick = ()=>document.getElementById('fileRestore').click();
+/* ⭐ Yedek butonları — SADECE YÖNETİCİ */
+document.getElementById('btnBackup').onclick = ()=>{
+  if(!isAdmin(CURRENT_USER)){ alert('Bu işlem sadece yönetici tarafından yapılabilir.'); return; }
+  download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+};
+document.getElementById('btnRestore').onclick = ()=>{
+  if(!isAdmin(CURRENT_USER)){ alert('Bu işlem sadece yönetici tarafından yapılabilir.'); return; }
+  document.getElementById('fileRestore').click();
+};
 document.getElementById('fileRestore').onchange = e=>{
+  if(!isAdmin(CURRENT_USER)){ alert('Bu işlem sadece yönetici tarafından yapılabilir.'); return; }
   const f = e.target.files[0]; if(!f) return;
   const rd = new FileReader();
   rd.onload = async ()=>{
@@ -2207,6 +2211,7 @@ document.getElementById('fileRestore').onchange = e=>{
   rd.readAsText(f); e.target.value = '';
 };
 
+/* Paylaşım butonları — HERKES için */
 document.getElementById('btnExportShare').onclick = ()=>{
   const data = { type: 'talgar_share', version: 3, createdAt: Date.now(), date: todayStr(), teacher: CURRENT_USER, teachers: DB.teachers, courses: DB.courses, students: DB.students, records: visibleRecords(), schedules: DB.schedules, settings: DB.settings };
   download('talgar_paylasim_'+todayStr()+'_'+slugify(CURRENT_USER)+'.json', JSON.stringify(data, null, 2), 'application/json');
@@ -2457,7 +2462,7 @@ function renderImportTable(){
 }
 
 /* =====================================================================
-   12) GİRİŞ / ÇIKIŞ
+   12) GİRİŞ SİSTEMİ — ⭐ YENİ: Yönetici için PIN
    ===================================================================== */
 function showLogin(){
   const screen = document.getElementById('loginScreen');
@@ -2479,19 +2484,118 @@ function showLogin(){
 
   sel.value = ADMIN_NAME; input.value = '';
 
-  document.getElementById('btnLoginSelect').onclick = ()=> doLogin(sel.value);
+  document.getElementById('btnLoginSelect').onclick = ()=> tryLogin(sel.value);
   document.getElementById('btnLoginInput').onclick = ()=>{
     const name = input.value.trim();
     if(!name){ alert('Lütfen adınızı yazın.'); return; }
-    doLogin(name);
+    tryLogin(name);
   };
   input.onkeydown = (e) => { if(e.key === 'Enter') document.getElementById('btnLoginInput').click(); };
 }
 
-async function doLogin(rawName){
+/* ⭐ Yeni: giriş denemesi — admin ise PIN ister */
+function tryLogin(rawName){
   if(!rawName){ alert('Kullanıcı adı boş olamaz.'); return; }
+
   let name = String(rawName).trim().replace(/\s+/g,' ').toUpperCase();
   if(userKey(name) === ADMIN_KEY) name = ADMIN_NAME;
+
+  /* Yönetici ise PIN modalı aç */
+  if(isAdmin(name)){
+    openPinDialog(name);
+    return;
+  }
+
+  /* Normal öğretmen: direkt giriş */
+  doLogin(name);
+}
+
+/* ⭐ YENİ: PIN giriş modalı */
+function openPinDialog(userName){
+  showModal(`
+    <div class="modal-head">
+      <h3>🔐 Yönetim Girişi</h3>
+      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+    </div>
+    <div style="text-align:center;padding:14px 0">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px">👑 ${esc(userName)}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Yönetim yetkilerine erişmek için 6 haneli PIN kodunu girin</div>
+      <div class="pin-boxes">
+        <input type="password" id="pin1" maxlength="1" inputmode="numeric" autocomplete="off">
+        <input type="password" id="pin2" maxlength="1" inputmode="numeric" autocomplete="off">
+        <input type="password" id="pin3" maxlength="1" inputmode="numeric" autocomplete="off">
+        <input type="password" id="pin4" maxlength="1" inputmode="numeric" autocomplete="off">
+        <input type="password" id="pin5" maxlength="1" inputmode="numeric" autocomplete="off">
+        <input type="password" id="pin6" maxlength="1" inputmode="numeric" autocomplete="off">
+      </div>
+      <div id="pinError" style="color:var(--bad);font-size:12.5px;font-weight:600;min-height:18px;margin-top:8px"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button class="btn primary" id="pinOk" style="min-width:140px">✅ Giriş Yap</button>
+      <button class="btn" onclick="closeModal()">İptal</button>
+    </div>
+  `);
+
+  /* Kutular arası otomatik geçiş + rakam filtresi */
+  const inputs = [1,2,3,4,5,6].map(i => document.getElementById('pin'+i));
+  inputs.forEach((inp, idx) => {
+    inp.oninput = () => {
+      inp.value = inp.value.replace(/\D/g, '');
+      inp.classList.toggle('filled', inp.value.length === 1);
+      if(inp.value.length === 1 && idx < 5){
+        inputs[idx+1].focus();
+      }
+      /* Tümü dolunca otomatik dene */
+      const pin = inputs.map(x=>x.value).join('');
+      if(pin.length === 6) setTimeout(()=>checkPin(userName, pin, inputs, inputs[idx+1]), 100);
+    };
+    inp.onkeydown = (e) => {
+      if(e.key === 'Backspace' && inp.value === '' && idx > 0){
+        inputs[idx-1].focus();
+      }
+      if(e.key === 'Enter') document.getElementById('pinOk').click();
+    };
+    inp.onpaste = (e) => {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      paste.split('').forEach((ch, i) => { if(inputs[i]) { inputs[i].value = ch; inputs[i].classList.add('filled'); } });
+      if(paste.length === 6){
+        setTimeout(()=>checkPin(userName, paste, inputs, null), 100);
+      } else if(paste.length > 0){
+        inputs[Math.min(paste.length, 5)].focus();
+      }
+    };
+  });
+  inputs[0].focus();
+
+  document.getElementById('pinOk').onclick = ()=>{
+    const pin = inputs.map(x=>x.value).join('');
+    checkPin(userName, pin, inputs, null);
+  };
+}
+
+/* ⭐ PIN doğrulama */
+function checkPin(userName, pin, inputs, lastInput){
+  const errEl = document.getElementById('pinError');
+  if(!errEl) return;
+
+  if(pin === ADMIN_PIN){
+    /* Başarılı */
+    closeModal();
+    doLogin(userName, true);
+    return;
+  }
+
+  /* Yanlış PIN */
+  errEl.textContent = '❌ PIN kodu hatalı. Tekrar deneyin.';
+  inputs.forEach(x => { x.value = ''; x.classList.remove('filled'); });
+  inputs[0].focus();
+  setTimeout(()=>{ if(errEl) errEl.textContent = ''; }, 3000);
+}
+
+/* ⭐ Giriş yap */
+async function doLogin(name, viaPin){
+  if(!name){ alert('Kullanıcı adı boş olamaz.'); return; }
 
   CURRENT_USER = name;
   saveSession(name);
@@ -2505,11 +2609,40 @@ async function doLogin(rawName){
   document.getElementById('loginScreen').classList.add('hidden');
   updateUserBadge();
   render();
+
+  if(isAdmin(name) && viaPin){
+    console.log('%c👑 Yönetim (PIN doğrulandı) olarak giriş yapıldı: ' + name, 'color:#16a34a;font-weight:bold');
+  }
 }
 
-function logout(){
-  if(!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
-  clearSession(); CURRENT_USER = null;
+/* ⭐ Çıkış — yönetici ise yedek alma uyarısı */
+async function logout(){
+  const admin = isAdmin(CURRENT_USER);
+
+  if(admin){
+    /* Yönetici için 3 seçenekli onay */
+    const answer = confirm(
+      '👑 Yönetim olarak çıkış yapıyorsunuz.\n\n' +
+      '⚠️ Çıkmadan önce tam yedek almanızı öneririz.\n\n' +
+      'Tamam = Yedek al ve çık\n' +
+      'İptal = Yedeksiz çık (ikinci bir onay istenir)'
+    );
+
+    if(answer){
+      /* Yedek al */
+      download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+      /* Kısa bir bekleme — indirme başlasın */
+      await new Promise(r => setTimeout(r, 500));
+      if(!confirm('✅ Yedek indirildi.\n\nŞimdi çıkış yapılsın mı?')) return;
+    } else {
+      if(!confirm('⚠️ Yedek almadan çıkış yapmak üzeresiniz. Emin misiniz?')) return;
+    }
+  } else {
+    if(!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
+  }
+
+  clearSession();
+  CURRENT_USER = null;
   document.getElementById('app').innerHTML = '';
   showLogin();
 }
