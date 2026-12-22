@@ -187,18 +187,9 @@ th.col-action{position:relative}
   .seg button{padding:4px 6px;font-size:10.5px;min-width:22px}
 }
 
-/* ⭐ PIN girişi için */
-.pin-input{
-  font-size:28px !important;letter-spacing:12px !important;text-align:center !important;
-  font-family:'Courier New',monospace !important;font-weight:800 !important;
-  padding:14px !important;background:#fff !important;
-}
+.pin-input{font-size:28px !important;letter-spacing:12px !important;text-align:center !important;font-family:'Courier New',monospace !important;font-weight:800 !important;padding:14px !important;background:#fff !important}
 .pin-boxes{display:flex;gap:8px;justify-content:center;margin:16px 0}
-.pin-boxes input{
-  width:52px;height:56px;font-size:24px;text-align:center;font-weight:800;
-  border:2px solid var(--line);border-radius:10px;background:#fbfcfe;
-  font-family:'Courier New',monospace;
-}
+.pin-boxes input{width:52px;height:56px;font-size:24px;text-align:center;font-weight:800;border:2px solid var(--line);border-radius:10px;background:#fbfcfe;font-family:'Courier New',monospace}
 .pin-boxes input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
 .pin-boxes input.filled{border-color:var(--ok);background:var(--ok-soft)}
 
@@ -256,10 +247,8 @@ th.col-action{position:relative}
       <span class="role" id="userRole">Öğretmen</span>
       <button id="btnLogout">Çıkış</button>
     </div>
-    <!-- ⭐ Yedek butonları sadece yönetici için -->
     <button id="btnBackup" data-admin-only>💾 Tam Yedek</button>
     <button id="btnRestore" data-admin-only>📂 Yedek Yükle</button>
-    <!-- Paylaşım butonları herkes için -->
     <button id="btnExportShare" class="share">📤 Paylaşım</button>
     <button id="btnImportShare" class="share">📥 İçe Aktar</button>
     <input type="file" id="fileRestore" accept="application/json" hidden>
@@ -292,10 +281,10 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_NAME = 'ENGİN EREN';
 const ADMIN_KEY  = 'engineren';
-const ADMIN_PIN  = '112233';   /* ⭐ Yönetim girişi PIN */
+const ADMIN_PIN  = '112233';
 const ROLE_ADMIN = 'admin';
 const ROLE_TEACHER = 'teacher';
-const SESSION_KEY = 'talgar_session_v6';
+const SESSION_KEY = 'talgar_session_v7';
 const ABSENCE_LIMIT = 5;
 const MATERIAL_LIMIT = 3;
 
@@ -308,9 +297,10 @@ const DEFAULT_SETTINGS = {
   ]
 };
 
+/* ⭐ HÜZEYİN ARSLAN koddan kaldırıldı */
 const DEFAULT_TEACHERS = [
   'ENGİN EREN','ALİ ALTINTAŞ','FATİH ŞAHİN','ŞAHİN YILMAZ',
-  'MUSTAFA ŞEN','MUSTAFA LİMAN','HÜZEYİN ARSLAN','HATİCE DEREBENT',
+  'MUSTAFA ŞEN','MUSTAFA LİMAN','HATİCE DEREBENT',
   'HAVVA NUR TOPAL','SALİHA ALTAY','CÜNEYT ALTAN ALTAY','ARİF MURAT YAĞCI'
 ];
 const DEFAULT_COURSES = [
@@ -399,13 +389,13 @@ function getTotalWeeks(settings){
 }
 
 /* =====================================================================
-   2) VERİ KATMANI
+   2) VERİ KATMANI — ⭐ SATIR BAZLI KAYIT (YIKICI DEĞİL)
    ===================================================================== */
-let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], settings: null, _v: 7 };
+let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], settings: null, _v: 8 };
 let DB_READY = false;
 
 function migrate(d){
-  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], settings:null, _v:7 };
+  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], settings:null, _v:8 };
   if(!Array.isArray(d.teachers)) d.teachers = [];
   if(!Array.isArray(d.courses)) d.courses = [];
   if(!Array.isArray(d.records)) d.records = [];
@@ -447,10 +437,11 @@ function migrate(d){
   d.students.forEach(s=>{ s.sinif = normalizeClass(s.sinif); });
   d.records.forEach(r=>{ r.cls = normalizeClass(r.cls); });
 
-  d._v = 7;
+  d._v = 8;
   return d;
 }
 
+/* ⭐ SUPABASE'DEN YÜKLE */
 async function sbLoadAll(){
   console.log('🔄 Supabase\'den veriler yükleniyor…');
   const [tRes, cRes, sRes, rRes, scRes] = await Promise.all([
@@ -469,6 +460,7 @@ async function sbLoadAll(){
   let students = sRes.data || [];
   let records  = rRes.data || [];
 
+  /* ⭐ İLK ÇALIŞTIRMA: tablolar boşsa varsayılanları yükle */
   if(teachers.length === 0){
     const defT = DEFAULT_TEACHERS.map(n=>({ id: 't#'+uid(), ad: n, brans: '', role: userKey(n)===ADMIN_KEY?ROLE_ADMIN:ROLE_TEACHER }));
     const defC = DEFAULT_COURSES.map(n=>({ id: 'c#'+uid(), ad: n }));
@@ -483,30 +475,78 @@ async function sbLoadAll(){
     records: records.map(r => ({ id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher, entries: r.entries||{}, createdAt: r.created_at, updatedAt: r.updated_at })),
     schedules: schedules,
     settings: null,
-    _v: 7
+    _v: 8
   };
   DB = migrate(DB);
+  console.log(`✅ Yüklendi: ${DB.teachers.length} öğretmen, ${DB.courses.length} ders, ${DB.students.length} öğrenci, ${DB.records.length} kayıt, ${DB.schedules.length} program`);
 }
 
-async function persist(){
-  try{
-    await sb.from('records').delete().neq('id','__none__');
-    await sb.from('students').delete().neq('id','__none__');
-    await sb.from('courses').delete().neq('id','__none__');
-    await sb.from('teachers').delete().neq('id','__none__');
-    await sb.from('schedules').delete().neq('id','__none__');
+/* ⭐ SATIR BAZLI KAYIT FONKSİYONLARI */
+async function sbUpsertTeacher(t){
+  const { error } = await sb.from('teachers').upsert({
+    id: t.id, ad: t.ad, brans: t.brans || '', role: t.role || ROLE_TEACHER
+  });
+  if(error) throw error;
+}
+async function sbDeleteTeacher(id){
+  const { error } = await sb.from('teachers').delete().eq('id', id);
+  if(error) throw error;
+}
 
-    if(DB.teachers.length) await sb.from('teachers').insert(DB.teachers);
-    if(DB.courses.length) await sb.from('courses').insert(DB.courses);
-    if(DB.students.length) await sb.from('students').insert(DB.students);
-    if(DB.records.length){
-      await sb.from('records').insert(DB.records.map(r=>({
-        id:r.id, tarih:r.tarih, cls:r.cls, ders:r.ders, teacher:r.teacher||'', entries:r.entries||{}, created_at:r.createdAt||Date.now(), updated_at:r.updatedAt||null
-      })));
-    }
-    if(DB.schedules.length) await sb.from('schedules').insert(DB.schedules);
-    console.log('💾 Supabase güncellendi');
-  }catch(e){ alert('Kayıt hatası: ' + (e.message||e)); console.error(e); }
+async function sbUpsertCourse(c){
+  const { error } = await sb.from('courses').upsert({ id: c.id, ad: c.ad });
+  if(error) throw error;
+}
+async function sbDeleteCourse(id){
+  const { error } = await sb.from('courses').delete().eq('id', id);
+  if(error) throw error;
+}
+
+async function sbUpsertStudent(s){
+  const { error } = await sb.from('students').upsert({
+    id: s.id, sinif: s.sinif, no: s.no, soyad: s.soyad, ad: s.ad || ''
+  });
+  if(error) throw error;
+}
+async function sbDeleteStudent(id){
+  const { error } = await sb.from('students').delete().eq('id', id);
+  if(error) throw error;
+}
+
+async function sbUpsertRecord(r){
+  const { error } = await sb.from('records').upsert({
+    id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher || '',
+    entries: r.entries || {}, created_at: r.createdAt || Date.now(), updated_at: r.updatedAt || null
+  });
+  if(error) throw error;
+}
+async function sbDeleteRecord(id){
+  const { error } = await sb.from('records').delete().eq('id', id);
+  if(error) throw error;
+}
+
+async function sbUpsertSchedule(s){
+  const { error } = await sb.from('schedules').upsert({
+    id: s.id, teacher: s.teacher, day: s.day, period: s.period,
+    subject: s.subject, cls: s.cls || '', room: s.room || ''
+  });
+  if(error) throw error;
+}
+async function sbDeleteSchedule(id){
+  const { error } = await sb.from('schedules').delete().eq('id', id);
+  if(error) throw error;
+}
+
+/* ⭐ TOPLU YAZMA — sadece paylaşım içe aktarma ve yedek geri yüklemede kullanılır */
+async function sbBulkUpsertAll(){
+  try{
+    if(DB.teachers.length) await sb.from('teachers').upsert(DB.teachers.map(t=>({ id:t.id, ad:t.ad, brans:t.brans||'', role:t.role||ROLE_TEACHER })));
+    if(DB.courses.length)  await sb.from('courses').upsert(DB.courses.map(c=>({ id:c.id, ad:c.ad })));
+    if(DB.students.length) await sb.from('students').upsert(DB.students.map(s=>({ id:s.id, sinif:s.sinif, no:s.no, soyad:s.soyad, ad:s.ad||'' })));
+    if(DB.records.length)  await sb.from('records').upsert(DB.records.map(r=>({ id:r.id, tarih:r.tarih, cls:r.cls, ders:r.ders, teacher:r.teacher||'', entries:r.entries||{}, created_at:r.createdAt||Date.now(), updated_at:r.updatedAt||null })));
+    if(DB.schedules.length) await sb.from('schedules').upsert(DB.schedules);
+    console.log('💾 Toplu yazma tamamlandı');
+  }catch(e){ alert('Toplu kayıt hatası: ' + (e.message||e)); console.error(e); }
 }
 
 /* =====================================================================
@@ -631,7 +671,6 @@ function render(){
   tabs.querySelector('[data-view="courses"]').style.display = admin ? '' : 'none';
   tabs.querySelector('[data-view="settings"]').style.display = admin ? '' : 'none';
 
-  /* ⭐ Yedek butonları sadece yönetici için görünür */
   document.querySelectorAll('[data-admin-only]').forEach(el=>{
     el.style.display = admin ? '' : 'none';
   });
@@ -669,7 +708,7 @@ function renderSchedule(){
   const weekStartDate = strToDate(weekStart);
   const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
   const dayDates = days.map((d, i) => dateToStr(addDays(weekStartDate, i)));
-  const periods = [1 , 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   const mySchedules = DB.schedules.filter(s => normKey(s.teacher) === normKey(scheduleFilter.teacher));
   const holidayInfo = isHoliday(weekStart, settings);
@@ -700,13 +739,11 @@ function renderSchedule(){
     <div class="card">
       <h3>📅 Ders Programı — Yıllık Takvim</h3>
       <p class="hint">Haftalık çizelgenizi görüntüleyin. Bir derse <b>tıklayarak</b> takip formunu doğrudan doldurabilirsiniz.</p>
-
       <div class="grid" style="margin-top:12px">
         <label class="fld">ÖĞRETMEN SEÇ
           <select id="schTeacher">${teachers.map(t=>`<option ${t===scheduleFilter.teacher?'selected':''}>${esc(t)}</option>`).join('')}</select>
         </label>
       </div>
-
       <div class="week-nav" style="margin-top:14px">
         <button id="weekPrev">◀ Önceki Hafta</button>
         <select id="weekSelect" class="week-select">
@@ -722,7 +759,6 @@ function renderSchedule(){
         <button id="weekNext">Sonraki Hafta ▶</button>
         <button id="weekToday" style="background:var(--brand);color:#fff;border-color:var(--brand)">📍 Bu Hafta</button>
       </div>
-
       ${!holidayInfo ? `
       <div class="week-summary">
         <div class="s-item"><span>📚 Toplam ders:</span> <b>${totalLessons}</b></div>
@@ -733,7 +769,6 @@ function renderSchedule(){
       <div class="holiday-banner">
         🎉 <b>${holidayInfo.name}</b> — Bu hafta tatil (${fmtDate(holidayInfo.start)} – ${fmtDate(holidayInfo.end)}). Ders girişi yapmanıza gerek yok.
       </div>`}
-
       <div class="row">
         <button class="btn primary" id="schImport">📥 Excel'den Yükle</button>
         <button class="btn ok" id="schPrint">🖨️ Yazdır</button>
@@ -757,33 +792,18 @@ function renderSchedule(){
                 ${days.map((d, i)=>{
                   const lesson = mySchedules.find(s => s.day === d && parseInt(s.period) === p);
                   const recDate = dayDates[i];
-
                   if(holidayInfo){
-                    return `<td class="sch-cell status-holiday" style="padding:8px;min-height:60px">
-                      <span style="font-size:11px;color:var(--purple)">🎉 Tatil</span>
-                    </td>`;
+                    return `<td class="sch-cell status-holiday" style="padding:8px;min-height:60px"><span style="font-size:11px;color:var(--purple)">🎉 Tatil</span></td>`;
                   }
-
                   if(!lesson){
                     return `<td class="sch-cell empty-slot" data-day="${d}" data-period="${p}" data-date="${recDate}" style="padding:8px;min-height:60px" title="Ders eklemek için tıklayın"></td>`;
                   }
-
                   const existing = weekRecords.find(r => r.tarih === recDate && normKey(r.ders) === normKey(lesson.subject) && r.cls === lesson.cls);
                   let status = '', badge = '', cssClass = 'has-lesson', statusText = '';
-                  if(existing){
-                    status = 'done'; cssClass = 'status-done'; badge = '✅';
-                    statusText = 'Girilmiş';
-                  } else if(isFutureWeek){
-                    status = 'future'; cssClass = 'status-future'; badge = '🕒';
-                    statusText = 'Gelecek hafta';
-                  } else if(isPastWeek){
-                    status = 'past-missed'; cssClass = 'status-past-missed'; badge = '❗';
-                    statusText = 'Girilmemiş (geçmiş)';
-                  } else {
-                    status = 'missing'; cssClass = 'status-missing'; badge = '⚠️';
-                    statusText = 'Bu hafta girilmemiş';
-                  }
-
+                  if(existing){ status='done'; cssClass='status-done'; badge='✅'; statusText='Girilmiş'; }
+                  else if(isFutureWeek){ status='future'; cssClass='status-future'; badge='🕒'; statusText='Gelecek hafta'; }
+                  else if(isPastWeek){ status='past-missed'; cssClass='status-past-missed'; badge='❗'; statusText='Girilmemiş (geçmiş)'; }
+                  else { status='missing'; cssClass='status-missing'; badge='⚠️'; statusText='Bu hafta girilmemiş'; }
                   return `<td class="sch-cell ${cssClass}" data-day="${d}" data-period="${p}" data-date="${recDate}" data-lesson-id="${lesson.id}" data-record-id="${existing ? existing.id : ''}" title="${statusText}">
                     <span class="status-badge">${badge}</span>
                     <div class="lesson-info">
@@ -853,8 +873,9 @@ function renderSchedule(){
   if(isAdmin(CURRENT_USER)){
     document.getElementById('schClear').onclick = async () => {
       if(!confirm(`⚠️ ${scheduleFilter.teacher} öğretmeninin TÜM programı silinsin mi?`)) return;
+      const toDelete = DB.schedules.filter(s => normKey(s.teacher) === normKey(scheduleFilter.teacher));
+      for(const s of toDelete){ await sbDeleteSchedule(s.id); }
       DB.schedules = DB.schedules.filter(s => normKey(s.teacher) !== normKey(scheduleFilter.teacher));
-      await persist();
       renderSchedule();
     };
   }
@@ -871,34 +892,17 @@ function renderSchedule(){
 
       if(!lessonId){
         if(!canEditSchedule(scheduleFilter.teacher)){ alert('Bu programı düzenleme yetkiniz yok.'); return; }
-        openScheduleEdit({
-          id: null, teacher: scheduleFilter.teacher, day: day, period: period,
-          subject: '', cls: '', room: ''
-        });
+        openScheduleEdit({ id: null, teacher: scheduleFilter.teacher, day, period, subject: '', cls: '', room: '' });
         return;
       }
-
-      if(recordId){
-        openRecord(recordId);
-        return;
-      }
+      if(recordId){ openRecord(recordId); return; }
 
       const lesson = DB.schedules.find(s => s.id === lessonId);
       if(!lesson) return;
-
       if(isPastWeek && !isAdmin(CURRENT_USER)){
         alert('⚠️ Geçmiş haftalara sadece yönetici kayıt girebilir.'); return;
       }
-
-      FS = {
-        editId: null,
-        cls: lesson.cls,
-        ders: lesson.subject,
-        teacher: lesson.teacher,
-        tarih: recDate,
-        entries: {},
-        fromSchedule: true
-      };
+      FS = { editId: null, cls: lesson.cls, ders: lesson.subject, teacher: lesson.teacher, tarih: recDate, entries: {}, fromSchedule: true };
       currentView = 'form';
       [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='form'));
       renderForm();
@@ -951,21 +955,13 @@ function openScheduleEdit(lesson){
     if(!cls){ alert('Sınıf giriniz.'); return; }
 
     if(isNew){
-      DB.schedules.push({
-        id: uid(),
-        teacher: lesson.teacher,
-        day: lesson.day,
-        period: lesson.period,
-        subject: subject,
-        cls: cls,
-        room: room
-      });
+      const newLesson = { id: uid(), teacher: lesson.teacher, day: lesson.day, period: lesson.period, subject, cls, room };
+      DB.schedules.push(newLesson);
+      await sbUpsertSchedule(newLesson);
     } else {
-      lesson.subject = subject;
-      lesson.cls = cls;
-      lesson.room = room;
+      lesson.subject = subject; lesson.cls = cls; lesson.room = room;
+      await sbUpsertSchedule(lesson);
     }
-    await persist();
     closeModal();
     renderSchedule();
   };
@@ -973,8 +969,8 @@ function openScheduleEdit(lesson){
   if(!isNew){
     document.getElementById('schDel').onclick = async () => {
       if(!confirm(`${lesson.subject} dersi silinsin mi?`)) return;
+      await sbDeleteSchedule(lesson.id);
       DB.schedules = DB.schedules.filter(s => s.id !== lesson.id);
-      await persist();
       closeModal();
       renderSchedule();
     };
@@ -1056,7 +1052,7 @@ function openScheduleImport(teacher){
   document.getElementById('schFile').onchange = e => {
     const file = e.target.files[0]; if(!file) return;
     const reader = new FileReader();
-    reader.onload = ev => {
+    reader.onload = async ev => {
       try {
         const data = new Uint8Array(ev.target.result);
         const wb = XLSX.read(data, {type:'array'});
@@ -1064,6 +1060,7 @@ function openScheduleImport(teacher){
         const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
 
         let added = 0;
+        const newLessons = [];
         rows.forEach(r => {
           if(String(r[0]).toLowerCase().includes('gün')) return;
           const day = String(r[0]).trim();
@@ -1073,13 +1070,16 @@ function openScheduleImport(teacher){
           const room = String(r[4]||'').trim();
 
           if(['Pazartesi','Salı','Çarşamba','Perşembe','Cuma'].includes(day) && period > 0 && subject) {
-            DB.schedules.push({ id: uid(), teacher: teacher, day: day, period: period, subject: subject, cls: cls, room: room });
+            const lesson = { id: uid(), teacher, day, period, subject, cls, room };
+            DB.schedules.push(lesson);
+            newLessons.push(lesson);
             added++;
           }
         });
 
         if(added > 0) {
-          persist();
+          /* ⭐ Satır bazlı upsert */
+          for(const l of newLessons) await sbUpsertSchedule(l);
           closeModal();
           alert(`✅ ${added} ders programı eklendi.`);
           renderSchedule();
@@ -1369,9 +1369,7 @@ function renderForm(){
       const fieldLabel = { devam:'Devam', arac:'Araç-Gereç', odev:'Ödev', katilim:'Katılım' }[field];
       const valueLabel = LABEL[field][value];
       if(!confirm(`Tüm öğrenciler için "${fieldLabel}" sütununu "${valueLabel}" olarak işaretlemek istiyor musunuz? (${list.length} öğrenci)`)) return;
-      list.forEach(s=>{
-        FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {[field]: value});
-      });
+      list.forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {[field]: value}); });
       renderBody();
       updateInfo();
     };
@@ -1477,18 +1475,24 @@ async function saveRecord(returnToSchedule, skipDupCheck){
   }
 
   if(tName && !teacherExists(tName)){
-    DB.teachers.push({ id: uid(), ad: tName.toUpperCase(), brans:'', role: ROLE_TEACHER });
+    const newT = { id: uid(), ad: tName.toUpperCase(), brans:'', role: ROLE_TEACHER };
+    DB.teachers.push(newT);
+    await sbUpsertTeacher(newT);
   }
 
   if(FS.editId){
     const r = DB.records.find(x=>x.id===FS.editId);
-    if(r) Object.assign(r, { cls:FS.cls, ders:dersNorm, teacher:tName, tarih:FS.tarih, entries, updatedAt:Date.now() });
+    if(r){
+      Object.assign(r, { cls:FS.cls, ders:dersNorm, teacher:tName, tarih:FS.tarih, entries, updatedAt:Date.now() });
+      await sbUpsertRecord(r);
+    }
     alert('✅ Kayıt güncellendi.');
   }else{
-    DB.records.push({ id: uid(), cls: FS.cls, ders: dersNorm, teacher: tName, tarih: FS.tarih, entries, createdAt: Date.now() });
+    const newRec = { id: uid(), cls: FS.cls, ders: dersNorm, teacher: tName, tarih: FS.tarih, entries, createdAt: Date.now() };
+    DB.records.push(newRec);
+    await sbUpsertRecord(newRec);
     alert('✅ Kayıt eklendi. (' + cnt + ' öğrenci)');
   }
-  await persist();
 
   if(returnToSchedule){
     FS = null;
@@ -1526,7 +1530,7 @@ function showDuplicateWarning(dup, returnToSchedule){
 }
 
 /* =====================================================================
-   8) ARŞİV, MODAL DETAY, ÖĞRENCİLER, ÖĞRETMENLER, DERSLER, RAPORLAR
+   8) ARŞİV
    ===================================================================== */
 let archiveFilter = { cls:'', teacher:'', from:'', to:'', q:'' };
 function renderArchive(){
@@ -1544,7 +1548,7 @@ function renderArchive(){
   app.innerHTML = `
     <div class="card">
       <h3>🗂️ Kayıt Arşivi</h3>
-      <p class="hint">${isAdmin(CURRENT_USER) ? 'Tüm öğretmenlerin kayıtları.' : 'Sadece kendi kayıtlarınız.'}</p>
+      <p class="hint">${isAdmin(CURRENT_USER) ? 'Tüm öğretmenlerin kayıtları. Öğretmen adına tıklayarak o öğretmenin tüm kayıtlarını görebilirsiniz.' : 'Sadece kendi kayıtlarınız.'}</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF <select id="aCls"><option value="">Tümü</option>${clsList.map(c=>`<option ${archiveFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
         <label class="fld">ÖĞRETMEN <input id="aTeacher" value="${esc(archiveFilter.teacher)}" placeholder="Ara…"></label>
@@ -1566,8 +1570,14 @@ function renderArchive(){
           <tbody>${list.length ? list.map(r=>{
             const st = calcStats([r]);
             return `<tr>
-              <td>${fmtDate(r.tarih)}</td><td><span class="pill brand">${esc(r.cls)}</span></td><td>${esc(r.ders)}</td><td>${esc(r.teacher||'—')}</td><td>${Object.keys(r.entries||{}).length}</td>
-              <td>${pct(st.devam)}</td><td>${pct(st.odev)}</td><td>${pct(st.katilim)}</td>
+              <td>${fmtDate(r.tarih)}</td>
+              <td><span class="pill brand">${esc(r.cls)}</span></td>
+              <td>${esc(r.ders)}</td>
+              <td><a href="#" class="teacher-link" data-teacher-link="${esc(r.teacher||'')}" style="color:var(--brand);font-weight:700;text-decoration:none">${esc(r.teacher||'—')}</a></td>
+              <td>${Object.keys(r.entries||{}).length}</td>
+              <td>${pct(st.devam)}</td>
+              <td>${pct(st.odev)}</td>
+              <td>${pct(st.katilim)}</td>
               <td style="text-align:right;white-space:nowrap">
                 <button class="btn sm" data-open="${r.id}">👁️</button>
                 <button class="btn sm" data-edit="${r.id}">✏️</button>
@@ -1588,6 +1598,13 @@ function renderArchive(){
   document.getElementById('aClear').onclick = ()=>{ archiveFilter={cls:'',teacher:'',from:'',to:'',q:''}; renderArchive(); };
   document.getElementById('aCsv').onclick = ()=>exportCsv(list);
 
+  /* ⭐ Öğretmen adına tıklama */
+  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{
+    e.preventDefault();
+    const name = a.dataset.teacherLink;
+    if(name) openTeacherRecords(name);
+  });
+
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
   app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
     const r = DB.records.find(x=>x.id===b.dataset.edit);
@@ -1600,8 +1617,70 @@ function renderArchive(){
     if(!r) return;
     if(!isAdmin(CURRENT_USER) && userKey(r.teacher) !== userKey(CURRENT_USER)){ alert('Bu kayıt size ait değil, silemezsiniz.'); return; }
     if(!confirm(`${fmtDate(r.tarih)} – ${r.cls} / ${r.ders} silinsin mi?`)) return;
+    await sbDeleteRecord(r.id);
     DB.records = DB.records.filter(x=>x.id!==r.id);
-    await persist(); renderArchive();
+    renderArchive();
+  });
+}
+
+/* ⭐ YENİ: Öğretmen kayıtlarını modal olarak göster */
+function openTeacherRecords(teacherName){
+  const records = DB.records
+    .filter(r => userKey(r.teacher) === userKey(teacherName))
+    .sort((a,b) => (b.tarih||'').localeCompare(a.tarih||'') || (b.createdAt||0)-(a.createdAt||0));
+
+  const totalStudents = new Set();
+  const totalLessons = records.length;
+  let totalEntries = 0;
+  records.forEach(r=>{
+    Object.keys(r.entries||{}).forEach(sid=>{ totalStudents.add(sid); totalEntries++; });
+  });
+
+  const rows = records.map(r=>{
+    const st = calcStats([r]);
+    return `<tr>
+      <td>${fmtDate(r.tarih)}</td>
+      <td><span class="pill brand">${esc(r.cls)}</span></td>
+      <td>${esc(r.ders)}</td>
+      <td>${Object.keys(r.entries||{}).length}</td>
+      <td>${pct(st.devam)}</td>
+      <td>${pct(st.odev)}</td>
+      <td>${pct(st.katilim)}</td>
+      <td style="text-align:right"><button class="btn sm" data-trec="${r.id}">👁️ Görüntüle</button></td>
+    </tr>`;
+  }).join('');
+
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>👨‍🏫 ${esc(teacherName)} — Kayıtları</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğretmen Kayıt Raporu</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(teacherName)} — ${fmtDate(todayStr())}</div>
+    </div>
+    <div class="sub-stats">
+      <div class="sub-stat"><div class="k">Toplam Ders Kaydı</div><div class="v">${totalLessons}</div></div>
+      <div class="sub-stat"><div class="k">Toplam Değerlendirme</div><div class="v">${totalEntries}</div></div>
+      <div class="sub-stat"><div class="k">Etkilediği Öğrenci</div><div class="v">${totalStudents.size}</div></div>
+    </div>
+    ${records.length ? `
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tarih</th><th>Sınıf</th><th>Ders</th><th>Öğrenci</th><th>Devam</th><th>Ödev</th><th>Katılım</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>` : `<div class="empty">Bu öğretmenin henüz kaydı yok.</div>`}
+  `);
+
+  document.querySelectorAll('[data-trec]').forEach(b=>b.onclick = ()=>{
+    const id = b.dataset.trec;
+    closeModal();
+    setTimeout(()=>openRecord(id), 100);
   });
 }
 
@@ -1768,8 +1847,10 @@ function renderStudents(){
       if(!sinifRaw){ alert('Sınıf giriniz (ör: 10-A).'); return; }
       const sinif = normalizeClass(sinifRaw);
       const no = studentsOf(sinif).reduce((m,s)=>Math.max(m,s.no),0)+1;
-      DB.students.push({ id: sinif+'#'+uid(), sinif, no, soyad, ad });
-      await persist(); renderStudents();
+      const newS = { id: sinif+'#'+uid(), sinif, no, soyad, ad };
+      DB.students.push(newS);
+      await sbUpsertStudent(newS);
+      renderStudents();
     };
     document.getElementById('sImport').onclick = openStudentImport;
   }
@@ -1780,8 +1861,9 @@ function renderStudents(){
     const s = DB.students.find(x=>x.id===b.dataset.sdel);
     if(!s) return;
     if(!confirm(`${fullName(s)} silinsin mi?`)) return;
+    await sbDeleteStudent(s.id);
     DB.students = DB.students.filter(x=>x.id!==s.id);
-    await persist(); renderStudents();
+    renderStudents();
   });
   app.querySelectorAll('[data-sedit]').forEach(b=>b.onclick=async ()=>{
     const s = DB.students.find(x=>x.id===b.dataset.sedit);
@@ -1790,10 +1872,14 @@ function renderStudents(){
     const ad = prompt('Adı:', s.ad); if(ad===null) return;
     const sinif = prompt('Sınıfı:', s.sinif); if(sinif===null) return;
     s.soyad=soyad.trim(); s.ad=ad.trim(); s.sinif=normalizeClass(sinif);
-    await persist(); renderStudents();
+    await sbUpsertStudent(s);
+    renderStudents();
   });
 }
 
+/* =====================================================================
+   9) ÖĞRETMENLER — ⭐ Öğretmen adına tıklayınca kayıtları görürsün
+   ===================================================================== */
 function renderTeachers(){
   const list = [...DB.teachers].sort((a,b)=>{
     if(a.role === ROLE_ADMIN && b.role !== ROLE_ADMIN) return -1;
@@ -1807,6 +1893,7 @@ function renderTeachers(){
   app.innerHTML = `
     <div class="card">
       <h3>👨‍🏫 Öğretmen Kayıtları ${admin?'<span class="pill admin">👑 Yönetim Yetkisi</span>':''}</h3>
+      <p class="hint">Öğretmen adına <b>tıklayarak</b> o öğretmenin tüm kayıtlarını görebilirsiniz.</p>
       ${admin ? `
       <div class="row" style="margin-top:12px">
         <input id="tAd" placeholder="Adı Soyadı" style="max-width:260px">
@@ -1825,9 +1912,11 @@ function renderTeachers(){
             const isAdminRow = t.role === ROLE_ADMIN;
             const isMain = userKey(t.ad) === ADMIN_KEY;
             return `<tr>
-              <td class="num">${i+1}</td><td><b>${esc(t.ad)}</b> ${isMain?'<span class="pill admin" style="margin-left:6px;font-size:10px">ASIL</span>':''}</td>
+              <td class="num">${i+1}</td>
+              <td><a href="#" class="teacher-link" data-teacher-link="${esc(t.ad)}" style="color:var(--brand);font-weight:700;text-decoration:none;cursor:pointer" title="Kayıtları görmek için tıklayın">${esc(t.ad)}</a> ${isMain?'<span class="pill admin" style="margin-left:6px;font-size:10px">ASIL</span>':''}</td>
               <td>${isAdminRow ? '<span class="pill admin">👑 YÖNETİM</span>' : '<span class="pill grey">Öğretmen</span>'}</td>
-              <td>${esc(t.brans||'—')}</td><td><span class="pill brand">${cnt}</span></td>
+              <td>${esc(t.brans||'—')}</td>
+              <td><span class="pill brand">${cnt}</span></td>
               ${admin ? `<td style="text-align:right;white-space:nowrap">${isMain ? '<span class="hint" style="font-size:11px">Silinemez</span>' : `<button class="btn sm" data-trole="${t.id}" title="Rol değiştir">${isAdminRow?'⬇️ Öğretmen Yap':'⬆️ Yönetim Ver'}</button><button class="btn sm" data-tedit="${t.id}">✏️</button><button class="btn sm danger" data-tdel="${t.id}">🗑️</button>`}</td>` : ''}
             </tr>`;
           }).join('') : `<tr><td colspan="${admin?6:5}" class="empty">Öğretmen yok.</td></tr>`}</tbody>
@@ -1836,22 +1925,31 @@ function renderTeachers(){
     </div>
   `;
 
+  /* ⭐ Öğretmen adına tıklama — kayıtları aç */
+  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{
+    e.preventDefault();
+    openTeacherRecords(a.dataset.teacherLink);
+  });
+
   if(admin){
     document.getElementById('tAdd').onclick = async ()=>{
       const ad = document.getElementById('tAd').value.trim().toUpperCase();
       const brans = document.getElementById('tBrans').value.trim();
       if(!ad){ alert('Adı Soyadı giriniz.'); return; }
       if(teacherExists(ad)){ alert('⚠️ Bu öğretmen zaten kayıtlı.'); return; }
-      DB.teachers.push({ id: uid(), ad, brans, role: ROLE_TEACHER });
-      await persist(); renderTeachers();
+      const newT = { id: uid(), ad, brans, role: ROLE_TEACHER };
+      DB.teachers.push(newT);
+      await sbUpsertTeacher(newT);
+      renderTeachers();
     };
     app.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async ()=>{
       const t = DB.teachers.find(x=>x.id===b.dataset.tdel);
       if(!t) return;
       if(userKey(t.ad)===ADMIN_KEY){ alert('Asıl yönetim silinemez.'); return; }
       if(!confirm(`${t.ad} silinsin mi?`)) return;
+      await sbDeleteTeacher(t.id);
       DB.teachers = DB.teachers.filter(x=>x.id!==t.id);
-      await persist(); renderTeachers();
+      renderTeachers();
     });
     app.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=async ()=>{
       const t = DB.teachers.find(x=>x.id===b.dataset.tedit);
@@ -1862,7 +1960,8 @@ function renderTeachers(){
       if(teacherExists(newAd, t.id)){ alert('⚠️ Bu isimle başka bir öğretmen var.'); return; }
       const brans = prompt('Branş:', t.brans||''); if(brans===null) return;
       t.ad = newAd; t.brans = brans.trim();
-      await persist(); renderTeachers();
+      await sbUpsertTeacher(t);
+      renderTeachers();
     });
     app.querySelectorAll('[data-trole]').forEach(b=>b.onclick=async ()=>{
       const t = DB.teachers.find(x=>x.id===b.dataset.trole);
@@ -1871,7 +1970,8 @@ function renderTeachers(){
       const newRole = t.role === ROLE_ADMIN ? ROLE_TEACHER : ROLE_ADMIN;
       if(!confirm(`${t.ad} için rolü değiştirmek istiyor musunuz?`)) return;
       t.role = newRole;
-      await persist(); renderTeachers();
+      await sbUpsertTeacher(t);
+      renderTeachers();
     });
   }
 }
@@ -1903,16 +2003,19 @@ function renderCourses(){
     const ad = document.getElementById('cAd').value.trim().toUpperCase();
     if(!ad){ alert('Ders adı giriniz.'); return; }
     if(courseExists(ad)){ alert('⚠️ Bu ders zaten kayıtlı.'); return; }
-    DB.courses.push({ id: uid(), ad });
-    await persist(); renderCourses();
+    const newC = { id: uid(), ad };
+    DB.courses.push(newC);
+    await sbUpsertCourse(newC);
+    renderCourses();
   };
   app.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async ()=>{
     const c = DB.courses.find(x=>x.id===b.dataset.cdel);
     if(!c) return;
     const used = DB.records.filter(r=>normKey(r.ders)===normKey(c.ad)).length;
     if(!confirm(`${c.ad} silinsin mi? (${used} kayıtta kullanılıyor)`)) return;
+    await sbDeleteCourse(c.id);
     DB.courses = DB.courses.filter(x=>x.id!==c.id);
-    await persist(); renderCourses();
+    renderCourses();
   });
   app.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=async ()=>{
     const c = DB.courses.find(x=>x.id===b.dataset.cedit);
@@ -1922,7 +2025,8 @@ function renderCourses(){
     if(!newAd){ alert('Boş olamaz.'); return; }
     if(courseExists(newAd, c.id)){ alert('⚠️ Bu isimle başka bir ders var.'); return; }
     c.ad = newAd;
-    await persist(); renderCourses();
+    await sbUpsertCourse(c);
+    renderCourses();
   });
 }
 
@@ -2032,9 +2136,6 @@ function previewWarnReport(){
   `);
 }
 
-/* =====================================================================
-   9) AYARLAR
-   ===================================================================== */
 function renderSettings(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
   const s = DB.settings;
@@ -2116,8 +2217,7 @@ function renderSettings(){
     if(ys > ye){ alert('Başlangıç, bitişten önce olmalı.'); return; }
     DB.settings.yearStart = ys;
     DB.settings.yearEnd = ye;
-    await persist();
-    alert('✅ Tarihler kaydedildi.');
+    alert('✅ Tarihler kaydedildi (yerel).');
     renderSettings();
   };
 
@@ -2126,7 +2226,7 @@ function renderSettings(){
     const h = DB.settings.holidays[i];
     if(!confirm(`${h.name} silinsin mi?`)) return;
     DB.settings.holidays.splice(i, 1);
-    await persist();
+    alert('✅ Tatil silindi (yerel).');
     renderSettings();
   });
 
@@ -2138,8 +2238,7 @@ function renderSettings(){
     if(!start || !end){ alert('Tarihleri giriniz.'); return; }
     if(start > end){ alert('Başlangıç, bitişten önce olmalı.'); return; }
     DB.settings.holidays.push({ name, start, end });
-    await persist();
-    alert('✅ Tatil eklendi.');
+    alert('✅ Tatil eklendi (yerel).');
     renderSettings();
   };
 }
@@ -2186,7 +2285,6 @@ function exportCsv(list){
   download('ders_takip_arsiv_'+slugify(CURRENT_USER)+'_'+todayStr()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
 
-/* ⭐ Yedek butonları — SADECE YÖNETİCİ */
 document.getElementById('btnBackup').onclick = ()=>{
   if(!isAdmin(CURRENT_USER)){ alert('Bu işlem sadece yönetici tarafından yapılabilir.'); return; }
   download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
@@ -2204,14 +2302,20 @@ document.getElementById('fileRestore').onchange = e=>{
       const d = JSON.parse(rd.result);
       if(!d.students || !Array.isArray(d.students)) throw new Error('Geçersiz yedek dosyası');
       if(!confirm('⚠️ Mevcut tüm veriler SİLİNİP yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
+      /* ⭐ Yedek geri yükleme: tabloları temizle + yedekten yaz */
+      await sb.from('records').delete().neq('id','__none__');
+      await sb.from('students').delete().neq('id','__none__');
+      await sb.from('courses').delete().neq('id','__none__');
+      await sb.from('teachers').delete().neq('id','__none__');
+      await sb.from('schedules').delete().neq('id','__none__');
       DB = migrate(d);
-      await persist(); alert('✅ Yedek geri yüklendi.'); render();
+      await sbBulkUpsertAll();
+      alert('✅ Yedek geri yüklendi.'); render();
     }catch(err){ alert('Hata: ' + err.message); }
   };
   rd.readAsText(f); e.target.value = '';
 };
 
-/* Paylaşım butonları — HERKES için */
 document.getElementById('btnExportShare').onclick = ()=>{
   const data = { type: 'talgar_share', version: 3, createdAt: Date.now(), date: todayStr(), teacher: CURRENT_USER, teachers: DB.teachers, courses: DB.courses, students: DB.students, records: visibleRecords(), schedules: DB.schedules, settings: DB.settings };
   download('talgar_paylasim_'+todayStr()+'_'+slugify(CURRENT_USER)+'.json', JSON.stringify(data, null, 2), 'application/json');
@@ -2256,12 +2360,13 @@ document.getElementById('fileShareImport').onchange = e=>{
         <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" id="btnApplyImport">✅ İçe Aktar</button><button class="btn" onclick="closeModal()">İptal</button></div>
       `);
       document.getElementById('btnApplyImport').onclick = async ()=>{
-        diff.newTeachers.forEach(t => DB.teachers.push(t));
-        diff.newCourses.forEach(c => DB.courses.push(c));
-        diff.newStudents.forEach(s => DB.students.push(s));
-        diff.newRecords.forEach(r => DB.records.push(r));
-        diff.newSchedules.forEach(s => DB.schedules.push(s));
-        closeModal(); await persist(); alert(`✅ İçe aktarıldı.`); render();
+        /* ⭐ Satır bazlı ekleme */
+        for(const t of diff.newTeachers){ DB.teachers.push(t); await sbUpsertTeacher(t); }
+        for(const c of diff.newCourses){ DB.courses.push(c); await sbUpsertCourse(c); }
+        for(const s of diff.newStudents){ DB.students.push(s); await sbUpsertStudent(s); }
+        for(const r of diff.newRecords){ DB.records.push(r); await sbUpsertRecord(r); }
+        for(const s of diff.newSchedules){ DB.schedules.push(s); await sbUpsertSchedule(s); }
+        closeModal(); alert(`✅ İçe aktarıldı.`); render();
       };
     }catch(err){ alert('Hata: ' + err.message); }
   };
@@ -2408,6 +2513,7 @@ function renderImportPreview(){
     const defClass = getSelCls();
     if(!defClass){ alert('Varsayılan sınıf girin.'); return; }
     let added = 0, skipped = 0;
+    const newStudents = [];
     importStudents.forEach(s=>{
       const cls = normalizeClass(s.sinif || defClass);
       const soyad = (s.soyad||'').trim();
@@ -2415,10 +2521,14 @@ function renderImportPreview(){
       if(!cls || !soyad){ skipped++; return; }
       if(DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(soyad) && normKey(x.ad)===normKey(ad))){ skipped++; return; }
       const no = studentsOf(cls).reduce((m,x)=>Math.max(m,x.no||0),0)+1;
-      DB.students.push({ id: cls+'#'+uid(), sinif: cls, no, soyad, ad });
+      const newS = { id: cls+'#'+uid(), sinif: cls, no, soyad, ad };
+      DB.students.push(newS);
+      newStudents.push(newS);
       added++;
     });
-    await persist(); closeModal();
+    /* ⭐ Satır bazlı upsert */
+    for(const s of newStudents) await sbUpsertStudent(s);
+    closeModal();
     alert(`✅ ${added} öğrenci eklendi.\n${skipped} atlandı.`);
     renderStudents();
   };
@@ -2462,7 +2572,7 @@ function renderImportTable(){
 }
 
 /* =====================================================================
-   12) GİRİŞ SİSTEMİ — ⭐ YENİ: Yönetici için PIN
+   12) GİRİŞ SİSTEMİ (PIN korundu)
    ===================================================================== */
 function showLogin(){
   const screen = document.getElementById('loginScreen');
@@ -2493,24 +2603,15 @@ function showLogin(){
   input.onkeydown = (e) => { if(e.key === 'Enter') document.getElementById('btnLoginInput').click(); };
 }
 
-/* ⭐ Yeni: giriş denemesi — admin ise PIN ister */
 function tryLogin(rawName){
   if(!rawName){ alert('Kullanıcı adı boş olamaz.'); return; }
-
   let name = String(rawName).trim().replace(/\s+/g,' ').toUpperCase();
   if(userKey(name) === ADMIN_KEY) name = ADMIN_NAME;
 
-  /* Yönetici ise PIN modalı aç */
-  if(isAdmin(name)){
-    openPinDialog(name);
-    return;
-  }
-
-  /* Normal öğretmen: direkt giriş */
+  if(isAdmin(name)){ openPinDialog(name); return; }
   doLogin(name);
 }
 
-/* ⭐ YENİ: PIN giriş modalı */
 function openPinDialog(userName){
   showModal(`
     <div class="modal-head">
@@ -2536,91 +2637,71 @@ function openPinDialog(userName){
     </div>
   `);
 
-  /* Kutular arası otomatik geçiş + rakam filtresi */
   const inputs = [1,2,3,4,5,6].map(i => document.getElementById('pin'+i));
   inputs.forEach((inp, idx) => {
     inp.oninput = () => {
       inp.value = inp.value.replace(/\D/g, '');
       inp.classList.toggle('filled', inp.value.length === 1);
-      if(inp.value.length === 1 && idx < 5){
-        inputs[idx+1].focus();
-      }
-      /* Tümü dolunca otomatik dene */
+      if(inp.value.length === 1 && idx < 5) inputs[idx+1].focus();
       const pin = inputs.map(x=>x.value).join('');
-      if(pin.length === 6) setTimeout(()=>checkPin(userName, pin, inputs, inputs[idx+1]), 100);
+      if(pin.length === 6) setTimeout(()=>checkPin(userName, pin, inputs), 100);
     };
     inp.onkeydown = (e) => {
-      if(e.key === 'Backspace' && inp.value === '' && idx > 0){
-        inputs[idx-1].focus();
-      }
+      if(e.key === 'Backspace' && inp.value === '' && idx > 0) inputs[idx-1].focus();
       if(e.key === 'Enter') document.getElementById('pinOk').click();
     };
     inp.onpaste = (e) => {
       e.preventDefault();
       const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
       paste.split('').forEach((ch, i) => { if(inputs[i]) { inputs[i].value = ch; inputs[i].classList.add('filled'); } });
-      if(paste.length === 6){
-        setTimeout(()=>checkPin(userName, paste, inputs, null), 100);
-      } else if(paste.length > 0){
-        inputs[Math.min(paste.length, 5)].focus();
-      }
+      if(paste.length === 6) setTimeout(()=>checkPin(userName, paste, inputs), 100);
+      else if(paste.length > 0) inputs[Math.min(paste.length, 5)].focus();
     };
   });
   inputs[0].focus();
 
   document.getElementById('pinOk').onclick = ()=>{
     const pin = inputs.map(x=>x.value).join('');
-    checkPin(userName, pin, inputs, null);
+    checkPin(userName, pin, inputs);
   };
 }
 
-/* ⭐ PIN doğrulama */
-function checkPin(userName, pin, inputs, lastInput){
+function checkPin(userName, pin, inputs){
   const errEl = document.getElementById('pinError');
   if(!errEl) return;
 
   if(pin === ADMIN_PIN){
-    /* Başarılı */
     closeModal();
     doLogin(userName, true);
     return;
   }
-
-  /* Yanlış PIN */
   errEl.textContent = '❌ PIN kodu hatalı. Tekrar deneyin.';
   inputs.forEach(x => { x.value = ''; x.classList.remove('filled'); });
   inputs[0].focus();
   setTimeout(()=>{ if(errEl) errEl.textContent = ''; }, 3000);
 }
 
-/* ⭐ Giriş yap */
 async function doLogin(name, viaPin){
   if(!name){ alert('Kullanıcı adı boş olamaz.'); return; }
-
   CURRENT_USER = name;
   saveSession(name);
 
   if(!teacherExists(name)){
     const newRole = userKey(name) === ADMIN_KEY ? ROLE_ADMIN : ROLE_TEACHER;
-    DB.teachers.push({ id: uid(), ad: name, brans:'', role: newRole });
-    await persist();
+    const newT = { id: uid(), ad: name, brans:'', role: newRole };
+    DB.teachers.push(newT);
+    await sbUpsertTeacher(newT);
   }
 
   document.getElementById('loginScreen').classList.add('hidden');
   updateUserBadge();
   render();
-
-  if(isAdmin(name) && viaPin){
-    console.log('%c👑 Yönetim (PIN doğrulandı) olarak giriş yapıldı: ' + name, 'color:#16a34a;font-weight:bold');
-  }
 }
 
-/* ⭐ Çıkış — yönetici ise yedek alma uyarısı */
 async function logout(){
   const admin = isAdmin(CURRENT_USER);
 
   if(admin){
-    /* Yönetici için 3 seçenekli onay */
     const answer = confirm(
       '👑 Yönetim olarak çıkış yapıyorsunuz.\n\n' +
       '⚠️ Çıkmadan önce tam yedek almanızı öneririz.\n\n' +
@@ -2629,9 +2710,7 @@ async function logout(){
     );
 
     if(answer){
-      /* Yedek al */
       download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
-      /* Kısa bir bekleme — indirme başlasın */
       await new Promise(r => setTimeout(r, 500));
       if(!confirm('✅ Yedek indirildi.\n\nŞimdi çıkış yapılsın mı?')) return;
     } else {
