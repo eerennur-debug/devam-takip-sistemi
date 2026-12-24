@@ -187,13 +187,11 @@ th.col-action{position:relative}
   .seg button{padding:4px 6px;font-size:10.5px;min-width:22px}
 }
 
-.pin-input{font-size:28px !important;letter-spacing:12px !important;text-align:center !important;font-family:'Courier New',monospace !important;font-weight:800 !important;padding:14px !important;background:#fff !important}
 .pin-boxes{display:flex;gap:8px;justify-content:center;margin:16px 0}
 .pin-boxes input{width:52px;height:56px;font-size:24px;text-align:center;font-weight:800;border:2px solid var(--line);border-radius:10px;background:#fbfcfe;font-family:'Courier New',monospace}
 .pin-boxes input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
 .pin-boxes input.filled{border-color:var(--ok);background:var(--ok-soft)}
 
-/* ⭐ YENİ: Dönem Sonu Değerlendirme Formu */
 .assess-sheet{
   background:#fff;border:2px solid #000;padding:16px 14px;
   font-family:'Times New Roman',Times,serif;color:#000;
@@ -202,7 +200,6 @@ th.col-action{position:relative}
 .assess-sheet .as-header{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;margin-bottom:14px;font-size:12.5px}
 .assess-sheet .as-header .hf{display:flex;gap:6px;align-items:baseline}
 .assess-sheet .as-header .hf .lbl{font-weight:700;white-space:nowrap}
-.assess-sheet .as-header .hf .line{flex:1;border-bottom:1px dotted #000;min-height:20px;padding:0 4px;font-weight:600;font-family:'Segoe UI',sans-serif;font-size:12px;text-align:left}
 .assess-sheet .as-header .hf input{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;width:100%;font-family:'Segoe UI',sans-serif;text-align:center}
 .assess-sheet .as-header .hf select{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;font-family:'Segoe UI',sans-serif;text-align:center}
 .assess-sheet .as-header .hf input:focus,.assess-sheet .as-header .hf select:focus{outline:none;background:#fffbe6;box-shadow:none}
@@ -323,9 +320,10 @@ const ADMIN_KEY  = 'engineren';
 const ADMIN_PIN  = '112233';
 const ROLE_ADMIN = 'admin';
 const ROLE_TEACHER = 'teacher';
-const SESSION_KEY = 'talgar_session_v8';
+const SESSION_KEY = 'talgar_session_v9';
 const ABSENCE_LIMIT = 5;
 const MATERIAL_LIMIT = 3;
+const SETTINGS_ID = 'global';   /* ⭐ Ayarlar tablosunda tek satır */
 
 const DEFAULT_SETTINGS = {
   yearStart: '2026-09-25',
@@ -429,11 +427,11 @@ function getTotalWeeks(settings){
 /* =====================================================================
    2) VERİ KATMANI — SATIR BAZLI KAYIT
    ===================================================================== */
-let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], assessments: [], settings: null, _v: 9 };
+let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], assessments: [], settings: null, _v: 10 };
 let DB_READY = false;
 
 function migrate(d){
-  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], assessments:[], settings:null, _v:9 };
+  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], assessments:[], settings:null, _v:10 };
   if(!Array.isArray(d.teachers)) d.teachers = [];
   if(!Array.isArray(d.courses)) d.courses = [];
   if(!Array.isArray(d.records)) d.records = [];
@@ -476,8 +474,48 @@ function migrate(d){
   d.students.forEach(s=>{ s.sinif = normalizeClass(s.sinif); });
   d.records.forEach(r=>{ r.cls = normalizeClass(r.cls); });
 
-  d._v = 9;
+  d._v = 10;
   return d;
+}
+
+/* ⭐ Ayarları Supabase'den yükle (satır bazlı) */
+async function sbLoadSettings(){
+  try{
+    const { data, error } = await sb.from('settings').select('*').eq('id', SETTINGS_ID).maybeSingle();
+    if(error && !error.message?.includes('does not exist')){
+      console.warn('Ayarlar yüklenemedi:', error.message);
+      return null;
+    }
+    if(data){
+      return {
+        yearStart: data.year_start || DEFAULT_SETTINGS.yearStart,
+        yearEnd: data.year_end || DEFAULT_SETTINGS.yearEnd,
+        holidays: Array.isArray(data.holidays) ? data.holidays : DEFAULT_SETTINGS.holidays
+      };
+    }
+    return null;
+  }catch(e){
+    console.warn('Ayarlar yükleme hatası:', e);
+    return null;
+  }
+}
+
+/* ⭐ Ayarları Supabase'e kaydet (satır bazlı) */
+async function sbUpsertSettings(settings){
+  try{
+    const { error } = await sb.from('settings').upsert({
+      id: SETTINGS_ID,
+      year_start: settings.yearStart,
+      year_end: settings.yearEnd,
+      holidays: settings.holidays || [],
+      updated_at: Date.now()
+    });
+    if(error) throw error;
+    console.log('💾 Ayarlar kaydedildi');
+  }catch(e){
+    console.error('Ayarlar kaydedilemedi:', e);
+    throw e;
+  }
 }
 
 async function sbLoadAll(){
@@ -509,6 +547,9 @@ async function sbLoadAll(){
     courses  = defC;
   }
 
+  /* ⭐ Ayarları Supabase'den yükle */
+  const loadedSettings = await sbLoadSettings();
+
   DB = {
     teachers, courses, students,
     records: records.map(r => ({ id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher, entries: r.entries||{}, createdAt: r.created_at, updatedAt: r.updated_at })),
@@ -520,10 +561,16 @@ async function sbLoadAll(){
       rows: a.rows || [],
       createdAt: a.created_at, updatedAt: a.updated_at
     })),
-    settings: null,
-    _v: 9
+    settings: loadedSettings,
+    _v: 10
   };
   DB = migrate(DB);
+
+  /* ⭐ Ayarlar yoksa varsayılanları kaydet */
+  if(!loadedSettings){
+    await sbUpsertSettings(DB.settings);
+  }
+
   console.log(`✅ Yüklendi: ${DB.teachers.length} öğretmen, ${DB.courses.length} ders, ${DB.students.length} öğrenci, ${DB.records.length} kayıt, ${DB.schedules.length} program, ${DB.assessments.length} değerlendirme`);
 }
 
@@ -574,8 +621,6 @@ async function sbDeleteSchedule(id){
   const { error } = await sb.from('schedules').delete().eq('id', id);
   if(error) throw error;
 }
-
-/* ⭐ YENİ: Değerlendirme kaydı — satır bazlı */
 async function sbUpsertAssessment(a){
   const { error } = await sb.from('assessments').upsert({
     id: a.id, teacher: a.teacher || '', cls: a.cls || '', subject: a.subject || '',
@@ -604,6 +649,7 @@ async function sbBulkUpsertAll(){
       number_students: a.numberStudents || 0, rows: a.rows || [],
       created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null
     })));
+    if(DB.settings) await sbUpsertSettings(DB.settings);
     console.log('💾 Toplu yazma tamamlandı');
   }catch(e){ alert('Toplu kayıt hatası: ' + (e.message||e)); console.error(e); }
 }
@@ -1935,9 +1981,6 @@ function renderCourses(){
   });
 }
 
-/* =====================================================================
-   9) RAPORLAR — Değerlendirme sekmesi ayrı, burası normal raporlar
-   ===================================================================== */
 let reportFilter = { cls: '' };
 function renderReports(){
   const clsList = classes();
@@ -2041,34 +2084,37 @@ function previewWarnReport(){
 }
 
 /* =====================================================================
-   10) ⭐ YENİ: DÖNEM SONU DEĞERLENDİRME RAPORU
+   9) DÖNEM SONU DEĞERLENDİRME — ⭐ DÜZELTİLDİ
    ===================================================================== */
-let AS = null; /* Değerlendirme state */
+
+/* ⭐ Her render'da AS sıfırlanır. Sadece dropdown'dan mevcut seçilince yüklenir */
+let AS = null;
+let AS_LOADED_ID = null;   /* şu an hangi değerlendirme açık? null = yeni */
 
 function newAssessmentState(){
   return {
-    id: null,          /* null = yeni */
-    teacher: CURRENT_USER || '',
-    cls: classes()[0] || '',
+    id: null,
+    teacher: '',
+    cls: '',
     subject: '',
-    term: 'I',         /* I / II / III / IV */
+    term: 'I',
     year: (DB.settings.yearStart.split('-')[0] + '-' + DB.settings.yearEnd.split('-')[0]),
-    date: todayStr(),
+    date: '',
     numberStudents: 0,
-    rows: []           /* { no, name, hours, grade, pass, equiv, note } */
+    rows: []
   };
 }
 
 function renderAssessment(){
+  /* ⭐ Her render'da yeni boş form */
   if(!AS) AS = newAssessmentState();
 
-  /* Sınıf listesi */
   const clsList = classes();
   const teachers = teacherNames();
   const courses = courseNames();
 
-  /* Bu sınıftaki öğrencilerle AS.rows'u senkronize et */
-  syncAssessmentRows();
+  /* Sınıf girildiyse öğrenci satırlarını senkronize et */
+  if(AS.cls) syncAssessmentRows();
 
   app.innerHTML = `
     <div class="card">
@@ -2080,17 +2126,16 @@ function renderAssessment(){
           <option value="">➕ Yeni Değerlendirme Formu</option>
           ${DB.assessments.map(a => {
             const label = `${a.cls || '—'} • ${a.subject || '—'} • ${a.term}. Dönem • ${a.teacher || '—'}`;
-            return `<option value="${a.id}" ${AS.id === a.id ? 'selected' : ''}>${esc(label)}</option>`;
+            return `<option value="${a.id}" ${AS_LOADED_ID === a.id ? 'selected' : ''}>${esc(label)}</option>`;
           }).join('')}
         </select>
         <button class="btn primary" id="asNew">➕ Yeni Form</button>
         <button class="btn ok" id="asSave">💾 Kaydet</button>
         <button class="btn" id="asPrint">🖨️ Yazdır</button>
-        ${AS.id ? '<button class="btn danger" id="asDelete">🗑️ Sil</button>' : ''}
+        ${AS_LOADED_ID ? '<button class="btn danger" id="asDelete">🗑️ Sil</button>' : ''}
         <button class="btn" id="asRefresh" title="Öğrenci listesini sınıftan yenile">🔄 Öğrencileri Yenile</button>
       </div>
 
-      <!-- Değerlendirme kağıdı -->
       <div class="assess-sheet" id="assessSheet">
         <div class="as-title">SINIF DEĞERLENDİRME FORMU</div>
 
@@ -2126,7 +2171,6 @@ function renderAssessment(){
           </div>
         </div>
 
-        <!-- Öğrenci tablosu -->
         <table class="as-tbl">
           <thead>
             <tr>
@@ -2154,14 +2198,13 @@ function renderAssessment(){
           </div>
           <div class="sig">
             <div class="sig-line"></div>
-            <div class="sig-lbl">Tarih: ${fmtDate(todayStr())}</div>
+            <div class="sig-lbl">Tarih: ${AS.date ? fmtDate(AS.date) : '—'}</div>
           </div>
         </div>
       </div>
     </div>
   `;
 
-  /* Başlık alanları değişince AS güncelle */
   document.getElementById('asSubject').oninput = e => { AS.subject = e.target.value; };
   document.getElementById('asCls').oninput = e => { AS.cls = normalizeClass(e.target.value); };
   document.getElementById('asYear').oninput = e => { AS.year = e.target.value; };
@@ -2170,17 +2213,15 @@ function renderAssessment(){
   document.getElementById('asTeacher').oninput = e => { AS.teacher = e.target.value; };
   document.getElementById('asNumberStudents').oninput = e => { AS.numberStudents = parseInt(e.target.value) || 0; };
 
-  /* Öğrenci satırları */
   renderAssessmentRows();
 
-  /* Kaydet */
   document.getElementById('asSave').onclick = async () => {
     if(!AS.cls || !AS.subject){
       if(!confirm('Sınıf veya ders adı boş. Yine de kaydedilsin mi?')) return;
     }
     syncAssessmentRows();
-    if(AS.id){
-      const existing = DB.assessments.find(x=>x.id===AS.id);
+    if(AS_LOADED_ID){
+      const existing = DB.assessments.find(x=>x.id===AS_LOADED_ID);
       if(existing){
         Object.assign(existing, {
           teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
@@ -2200,6 +2241,7 @@ function renderAssessment(){
         createdAt: Date.now(), updatedAt: Date.now()
       };
       DB.assessments.push(newA);
+      AS_LOADED_ID = newA.id;
       AS.id = newA.id;
       await sbUpsertAssessment(newA);
       alert('✅ Değerlendirme kaydedildi.');
@@ -2207,58 +2249,54 @@ function renderAssessment(){
     renderAssessment();
   };
 
-  /* Yazdır */
   document.getElementById('asPrint').onclick = () => printAssessment();
 
-  /* Yeni form */
   document.getElementById('asNew').onclick = () => {
     if(confirm('Yeni form başlatılsın mı? (Kaydedilmemiş değişiklikler kaybolur)')) {
       AS = newAssessmentState();
+      AS_LOADED_ID = null;
       renderAssessment();
     }
   };
 
-  /* Sil */
-  if(AS.id){
+  if(AS_LOADED_ID){
     document.getElementById('asDelete').onclick = async () => {
       if(!confirm('Bu değerlendirme silinsin mi?')) return;
-      await sbDeleteAssessment(AS.id);
-      DB.assessments = DB.assessments.filter(x=>x.id!==AS.id);
+      await sbDeleteAssessment(AS_LOADED_ID);
+      DB.assessments = DB.assessments.filter(x=>x.id!==AS_LOADED_ID);
       AS = newAssessmentState();
+      AS_LOADED_ID = null;
       renderAssessment();
     };
   }
 
-  /* Öğrencileri yenile */
   document.getElementById('asRefresh').onclick = () => {
     AS.rows = [];
     syncAssessmentRows();
     renderAssessment();
   };
 
-  /* Mevcut değerlendirme seç */
   document.getElementById('asExisting').onchange = (e) => {
     const id = e.target.value;
-    if(!id){ AS = newAssessmentState(); renderAssessment(); return; }
+    if(!id){ AS = newAssessmentState(); AS_LOADED_ID = null; renderAssessment(); return; }
     const a = DB.assessments.find(x=>x.id===id);
     if(!a) return;
     AS = {
       id: a.id, teacher: a.teacher||'', cls: a.cls||'', subject: a.subject||'',
-      term: a.term||'I', year: a.year||'', date: a.date||todayStr(),
+      term: a.term||'I', year: a.year||'', date: a.date||'',
       numberStudents: a.numberStudents||0,
       rows: JSON.parse(JSON.stringify(a.rows||[]))
     };
+    AS_LOADED_ID = a.id;
     renderAssessment();
   };
 }
 
-/* AS.rows'u sınıftaki öğrencilerle senkronize et (eksik olanları ekle) */
 function syncAssessmentRows(){
   if(!AS.cls) return;
   const list = studentsOf(AS.cls);
   const existingByName = new Map();
   AS.rows.forEach(r => { if(r.name) existingByName.set(r.name.toLowerCase(), r); });
-
   const newRows = [];
   list.forEach((s, idx) => {
     const name = fullName(s);
@@ -2266,22 +2304,14 @@ function syncAssessmentRows(){
     if(existingByName.has(key)){
       newRows.push(existingByName.get(key));
     } else {
-      newRows.push({
-        no: idx + 1,
-        name: name,
-        hours: '',
-        grade: '',
-        pass: '',
-        equiv: '',
-        note: ''
-      });
+      newRows.push({ no: idx + 1, name, hours: '', grade: '', pass: '', equiv: '', note: '' });
     }
   });
-  /* Sınıfta artık olmayanları da koru (kullanıcı elle eklemiş olabilir) */
   AS.rows = newRows;
   AS.numberStudents = list.length;
 }
 
+/* ⭐ DÜZELTİLDİ: Puan girilirken değil, odaktan çıkınca hesaplama yapılır */
 function renderAssessmentRows(){
   const tbody = document.getElementById('asTbody');
   if(!tbody) return;
@@ -2303,63 +2333,60 @@ function renderAssessmentRows(){
     </tr>
   `).join('');
 
-  /* Hücre değişikliklerini AS.rows'a yansıt */
   tbody.querySelectorAll('input[data-as-i]').forEach(inp => {
-    inp.oninput = () => {
-      const i = parseInt(inp.dataset.asI);
-      const field = inp.dataset.asField;
-      const val = inp.value;
+    const i = parseInt(inp.dataset.asI);
+    const field = inp.dataset.asField;
 
-      /* Puan 0-100 arası otomatik sınırla */
+    /* ⭐ Yazarken sadece değeri kaydet, hesaplama YOK */
+    inp.oninput = () => {
+      AS.rows[i][field] = inp.value;
+    };
+
+    /* ⭐ Sadece odaktan çıkınca hesapla */
+    inp.onblur = () => {
       if(field === 'grade'){
+        let val = inp.value.trim();
+        if(val === ''){ AS.rows[i].grade = ''; return; }
+        /* Virgülü noktaya çevir */
         const num = parseFloat(val.replace(',', '.'));
-        if(!isNaN(num)){
-          inp.value = Math.max(0, Math.min(100, num));
-          AS.rows[i][field] = inp.value;
-        } else {
-          AS.rows[i][field] = val;
-        }
-        /* Otomatik sayısal karşılık (2-5) ve geçti/kaldı */
-        const g = parseFloat(AS.rows[i].grade);
-        if(!isNaN(g) && !AS.rows[i].equiv){
-          const eq = g >= 85 ? '5' : g >= 70 ? '4' : g >= 55 ? '3' : g >= 40 ? '2' : '1';
+        if(isNaN(num)){ inp.value = ''; AS.rows[i].grade = ''; return; }
+        /* 0-100 arası sınırla */
+        const clamped = Math.max(0, Math.min(100, num));
+        inp.value = clamped;
+        AS.rows[i].grade = String(clamped);
+
+        /* Sayısal karşılık (2-5) — sadece boşsa doldur */
+        if(!AS.rows[i].equiv){
+          const eq = clamped >= 85 ? '5' : clamped >= 70 ? '4' : clamped >= 55 ? '3' : clamped >= 40 ? '2' : '1';
           AS.rows[i].equiv = eq;
-          /* Equiv input'u güncelle */
           const eqInp = tbody.querySelector(`input[data-as-i="${i}"][data-as-field="equiv"]`);
           if(eqInp) eqInp.value = eq;
         }
-        if(!isNaN(g) && !AS.rows[i].pass){
-          AS.rows[i].pass = g >= 40 ? 'Geçti' : 'Kaldı';
+        /* Geçti/Kaldı — sadece boşsa doldur */
+        if(!AS.rows[i].pass){
+          const passVal = clamped >= 40 ? 'Geçti' : 'Kaldı';
+          AS.rows[i].pass = passVal;
           const pInp = tbody.querySelector(`input[data-as-i="${i}"][data-as-field="pass"]`);
-          if(pInp) pInp.value = AS.rows[i].pass;
+          if(pInp) pInp.value = passVal;
         }
-        return;
       }
-
-      AS.rows[i][field] = val;
     };
   });
 }
 
-/* ⭐ Değerlendirme formunu yazdır */
 function printAssessment(){
-  /* AS'den mevcut değerleri al */
   const sheetHtml = document.getElementById('assessSheet').cloneNode(true);
-
-  /* Input değerlerini span'a çevir (yazdırmada input görünmez olabilir) */
   sheetHtml.querySelectorAll('input, select').forEach(el => {
     const val = el.value || '';
     const span = document.createElement('span');
-    span.textContent = val;
+    span.textContent = val || '—';
     span.style.fontWeight = '600';
     span.style.fontSize = '12px';
     if(el.tagName === 'INPUT' && el.type === 'date'){
       span.textContent = val ? fmtDate(val) : '—';
     }
-    if(!val) span.textContent = '—';
     el.parentNode.replaceChild(span, el);
   });
-
   showModal(`
     <div class="modal-head no-print">
       <h3>🖨️ Dönem Sonu Değerlendirme Önizleme</h3>
@@ -2372,13 +2399,12 @@ function printAssessment(){
       ${sheetHtml.outerHTML}
     </div>
   `);
-  /* Print stilleri tekrar uygula */
   document.getElementById('assessmentPrintArea').style.border = '2px solid #000';
   document.getElementById('assessmentPrintArea').style.padding = '16px 14px';
 }
 
 /* =====================================================================
-   11) AYARLAR
+   10) AYARLAR — ⭐ DÜZELTİLDİ: Supabase'e kalıcı kayıt
    ===================================================================== */
 function renderSettings(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
@@ -2386,6 +2412,7 @@ function renderSettings(){
   app.innerHTML = `
     <div class="card">
       <h3>⚙️ Takvim Ayarları</h3>
+      <p class="hint">Bu ayarlar Supabase'e kaydedilir. Sayfa yenilense bile korunur.</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">DERS YILI BAŞLANGICI <input type="date" id="setYearStart" value="${esc(s.yearStart)}"></label>
         <label class="fld">DERS YILI BİTİŞİ <input type="date" id="setYearEnd" value="${esc(s.yearEnd)}"></label>
@@ -2394,6 +2421,7 @@ function renderSettings(){
     </div>
     <div class="card">
       <h3>🎉 Tatil Haftaları</h3>
+      <p class="hint">Tatiller Supabase'e kaydedilir. Sayfa yenilense bile korunur.</p>
       <div class="tbl-wrap" style="margin-top:12px">
         <table class="tbl">
           <thead><tr><th>Tatil Adı</th><th>Başlangıç</th><th>Bitiş</th><th style="text-align:right">İşlem</th></tr></thead>
@@ -2446,7 +2474,12 @@ function renderSettings(){
     if(ys > ye){ alert('Başlangıç, bitişten önce olmalı.'); return; }
     DB.settings.yearStart = ys;
     DB.settings.yearEnd = ye;
-    alert('✅ Tarihler kaydedildi (yerel).');
+    try{
+      await sbUpsertSettings(DB.settings);
+      alert('✅ Tarihler kaydedildi.');
+    }catch(e){
+      alert('❌ Kaydedilemedi: ' + e.message);
+    }
     renderSettings();
   };
   app.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=async ()=>{
@@ -2454,7 +2487,12 @@ function renderSettings(){
     const h = DB.settings.holidays[i];
     if(!confirm(`${h.name} silinsin mi?`)) return;
     DB.settings.holidays.splice(i, 1);
-    alert('✅ Tatil silindi (yerel).');
+    try{
+      await sbUpsertSettings(DB.settings);
+      alert('✅ Tatil silindi.');
+    }catch(e){
+      alert('❌ Kaydedilemedi: ' + e.message);
+    }
     renderSettings();
   });
   document.getElementById('hAdd').onclick = async ()=>{
@@ -2465,13 +2503,18 @@ function renderSettings(){
     if(!start || !end){ alert('Tarihleri giriniz.'); return; }
     if(start > end){ alert('Başlangıç, bitişten önce olmalı.'); return; }
     DB.settings.holidays.push({ name, start, end });
-    alert('✅ Tatil eklendi (yerel).');
+    try{
+      await sbUpsertSettings(DB.settings);
+      alert('✅ Tatil eklendi.');
+    }catch(e){
+      alert('❌ Kaydedilemedi: ' + e.message);
+    }
     renderSettings();
   };
 }
 
 /* =====================================================================
-   12) MODAL, İNDİRME, YARDIMCILAR
+   11) MODAL, İNDİRME, YARDIMCILAR
    ===================================================================== */
 function showModal(inner){
   const modal = document.getElementById('modalRoot');
@@ -2602,7 +2645,7 @@ document.getElementById('fileShareImport').onchange = e=>{
 };
 
 /* =====================================================================
-   13) ÖĞRENCİ DOSYADAN İÇE AKTARMA
+   12) ÖĞRENCİ DOSYADAN İÇE AKTARMA
    ===================================================================== */
 let importStudents = [];
 function loadSheetJS(cb){
@@ -2773,7 +2816,7 @@ function renderImportTable(){
 }
 
 /* =====================================================================
-   14) GİRİŞ SİSTEMİ (PIN korundu)
+   13) GİRİŞ SİSTEMİ (PIN korundu)
    ===================================================================== */
 function showLogin(){
   const screen = document.getElementById('loginScreen');
@@ -2873,6 +2916,10 @@ async function doLogin(name, viaPin){
     DB.teachers.push(newT);
     await sbUpsertTeacher(newT);
   }
+  /* ⭐ Her girişte AS sıfırla */
+  AS = newAssessmentState();
+  AS_LOADED_ID = null;
+
   document.getElementById('loginScreen').classList.add('hidden');
   updateUserBadge();
   render();
@@ -2893,6 +2940,9 @@ async function logout(){
   }
   clearSession();
   CURRENT_USER = null;
+  /* ⭐ Çıkışta da AS sıfırla */
+  AS = newAssessmentState();
+  AS_LOADED_ID = null;
   document.getElementById('app').innerHTML = '';
   showLogin();
 }
@@ -2906,7 +2956,7 @@ function updateUserBadge(){
 document.getElementById('btnLogout').onclick = logout;
 
 /* =====================================================================
-   15) BAŞLAT
+   14) BAŞLAT
    ===================================================================== */
 (async function init(){
   const screen = document.getElementById('loginScreen');
@@ -2922,6 +2972,10 @@ document.getElementById('btnLogout').onclick = logout;
     return;
   }
   card.innerHTML = origHtml;
+  /* ⭐ Açılışta AS sıfırla */
+  AS = newAssessmentState();
+  AS_LOADED_ID = null;
+
   const session = loadSession();
   if(session){
     CURRENT_USER = session;
