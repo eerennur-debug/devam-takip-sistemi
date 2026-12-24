@@ -2220,34 +2220,45 @@ function renderAssessment(){
       if(!confirm('Sınıf veya ders adı boş. Yine de kaydedilsin mi?')) return;
     }
     syncAssessmentRows();
-    if(AS_LOADED_ID){
-      const existing = DB.assessments.find(x=>x.id===AS_LOADED_ID);
-      if(existing){
-        Object.assign(existing, {
-          teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
-          term: AS.term, year: AS.year, date: AS.date,
-          numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)),
-          updatedAt: Date.now()
-        });
-        await sbUpsertAssessment(existing);
-        alert('✅ Değerlendirme güncellendi.');
+        try{
+      if(AS_LOADED_ID){
+        const existing = DB.assessments.find(x=>x.id===AS_LOADED_ID);
+        if(existing){
+          Object.assign(existing, {
+            teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
+            term: AS.term, year: AS.year, date: AS.date,
+            numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)),
+            updatedAt: Date.now()
+          });
+          await sbUpsertAssessment(existing);
+          alert('✅ Değerlendirme güncellendi.');
+        } else {
+          alert('⚠️ Kayıt bulunamadı, yeni kayıt oluşturuluyor.');
+          AS_LOADED_ID = null;
+        }
       }
-    } else {
-      const newA = {
-        id: uid(), teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
-        term: AS.term, year: AS.year, date: AS.date,
-        numberStudents: AS.numberStudents,
-        rows: JSON.parse(JSON.stringify(AS.rows)),
-        createdAt: Date.now(), updatedAt: Date.now()
-      };
-      DB.assessments.push(newA);
-      AS_LOADED_ID = newA.id;
-      AS.id = newA.id;
-      await sbUpsertAssessment(newA);
-      alert('✅ Değerlendirme kaydedildi.');
+      if(!AS_LOADED_ID){
+        const newA = {
+          id: uid(), teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
+          term: AS.term, year: AS.year, date: AS.date,
+          numberStudents: AS.numberStudents,
+          rows: JSON.parse(JSON.stringify(AS.rows)),
+          createdAt: Date.now(), updatedAt: Date.now()
+        };
+        DB.assessments.push(newA);
+        AS_LOADED_ID = newA.id;
+        AS.id = newA.id;
+        await sbUpsertAssessment(newA);
+        alert('✅ Değerlendirme kaydedildi.');
+      }
+    }catch(e){
+      console.error('Kayıt hatası:', e);
+      alert('❌ Kaydedilemedi!\n\nHata: ' + (e.message || e) + '\n\nOlası nedenler:\n1. assessments tablosu yok\n2. RLS politikaları eksik\n3. İnternet bağlantısı yok');
+      return;
     }
+    /* ⭐ Sayfayı yeniden yükleme yerine sadece listeyi güncelle */
     renderAssessment();
-  };
+     };
 
   document.getElementById('asPrint').onclick = () => printAssessment();
 
