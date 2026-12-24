@@ -193,6 +193,40 @@ th.col-action{position:relative}
 .pin-boxes input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
 .pin-boxes input.filled{border-color:var(--ok);background:var(--ok-soft)}
 
+/* ⭐ YENİ: Dönem Sonu Değerlendirme Formu */
+.assess-sheet{
+  background:#fff;border:2px solid #000;padding:16px 14px;
+  font-family:'Times New Roman',Times,serif;color:#000;
+}
+.assess-sheet .as-title{text-align:center;font-weight:800;font-size:15px;letter-spacing:.5px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #000}
+.assess-sheet .as-header{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;margin-bottom:14px;font-size:12.5px}
+.assess-sheet .as-header .hf{display:flex;gap:6px;align-items:baseline}
+.assess-sheet .as-header .hf .lbl{font-weight:700;white-space:nowrap}
+.assess-sheet .as-header .hf .line{flex:1;border-bottom:1px dotted #000;min-height:20px;padding:0 4px;font-weight:600;font-family:'Segoe UI',sans-serif;font-size:12px;text-align:left}
+.assess-sheet .as-header .hf input{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;width:100%;font-family:'Segoe UI',sans-serif;text-align:center}
+.assess-sheet .as-header .hf select{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;font-family:'Segoe UI',sans-serif;text-align:center}
+.assess-sheet .as-header .hf input:focus,.assess-sheet .as-header .hf select:focus{outline:none;background:#fffbe6;box-shadow:none}
+
+.assess-sheet table.as-tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-family:'Segoe UI',sans-serif}
+.assess-sheet table.as-tbl th{border:1.5px solid #000;background:#e8e8e8;padding:6px 4px;font-weight:700;text-align:center;font-size:10.5px;line-height:1.2}
+.assess-sheet table.as-tbl td{border:1px solid #000;padding:2px 4px;text-align:center;height:26px}
+.assess-sheet table.as-tbl td.no{font-weight:700;background:#f5f5f5;width:32px}
+.assess-sheet table.as-tbl td.name{text-align:left;font-weight:600;font-size:11.5px;min-width:160px;padding:4px 6px}
+.assess-sheet table.as-tbl input{width:100%;border:0;background:transparent;text-align:center;font-size:11.5px;padding:2px;font-family:'Segoe UI',sans-serif;font-weight:600;border-radius:3px}
+.assess-sheet table.as-tbl input:focus{background:#fffbe6;outline:1px solid #1f6feb}
+.assess-sheet table.as-tbl input[data-field="grade"]{font-weight:800;font-size:13px}
+.assess-sheet table.as-tbl input[data-field="equiv"]{font-weight:800;color:#1f6feb}
+.assess-sheet table.as-tbl input[data-field="pass"]{cursor:pointer;font-weight:700}
+.assess-sheet table.as-tbl input[data-field="hours"]{color:#6b7789}
+.assess-sheet table.as-tbl input[data-field="note"]{text-align:left}
+.assess-sheet .as-footnote{margin-top:14px;padding-top:10px;border-top:1px solid #000;font-size:11px;line-height:1.5}
+.assess-sheet .as-signature{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:12.5px}
+.assess-sheet .as-signature .sig{display:flex;flex-direction:column;gap:4px}
+.assess-sheet .as-signature .sig-line{border-bottom:1.5px solid #000;height:22px}
+.assess-sheet .as-signature .sig-lbl{font-size:11px;font-weight:600;text-align:center}
+
+.assess-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:#f8fafe;border-radius:10px;border:1px solid var(--line)}
+
 @media print{
   body.printing header.topbar,body.printing nav.tabs,body.printing #app{display:none!important}
   body.printing #modalRoot{display:block!important;position:static}
@@ -205,6 +239,10 @@ th.col-action{position:relative}
   body.printing .warn-box{border:1px solid #dc2626!important}
   body.printing .sch-cell{background:#f0f0f0!important;border:1px solid #ccc!important}
   body.printing .col-all-btn{display:none!important}
+  body.printing .assess-actions{display:none!important}
+  body.printing .assess-sheet{border:2px solid #000!important}
+  body.printing .assess-sheet input{border:0!important;background:transparent!important}
+  body.printing .assess-sheet input:focus{background:transparent!important;outline:none!important}
 }
 </style>
 </head>
@@ -265,6 +303,7 @@ th.col-action{position:relative}
   <button data-view="teachers">👨‍🏫 Öğretmenler</button>
   <button data-view="courses">📚 Dersler</button>
   <button data-view="reports">📄 Raporlar</button>
+  <button data-view="assessment">📋 Dönem Sonu Değerlendirme</button>
   <button data-view="settings">⚙️ Ayarlar</button>
 </nav>
 
@@ -284,7 +323,7 @@ const ADMIN_KEY  = 'engineren';
 const ADMIN_PIN  = '112233';
 const ROLE_ADMIN = 'admin';
 const ROLE_TEACHER = 'teacher';
-const SESSION_KEY = 'talgar_session_v7';
+const SESSION_KEY = 'talgar_session_v8';
 const ABSENCE_LIMIT = 5;
 const MATERIAL_LIMIT = 3;
 
@@ -297,7 +336,6 @@ const DEFAULT_SETTINGS = {
   ]
 };
 
-/* ⭐ HÜZEYİN ARSLAN koddan kaldırıldı */
 const DEFAULT_TEACHERS = [
   'ENGİN EREN','ALİ ALTINTAŞ','FATİH ŞAHİN','ŞAHİN YILMAZ',
   'MUSTAFA ŞEN','MUSTAFA LİMAN','HATİCE DEREBENT',
@@ -389,17 +427,18 @@ function getTotalWeeks(settings){
 }
 
 /* =====================================================================
-   2) VERİ KATMANI — ⭐ SATIR BAZLI KAYIT (YIKICI DEĞİL)
+   2) VERİ KATMANI — SATIR BAZLI KAYIT
    ===================================================================== */
-let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], settings: null, _v: 8 };
+let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], assessments: [], settings: null, _v: 9 };
 let DB_READY = false;
 
 function migrate(d){
-  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], settings:null, _v:8 };
+  if(!d || !Array.isArray(d.students)) d = { students:[], teachers:[], courses:[], records:[], schedules:[], assessments:[], settings:null, _v:9 };
   if(!Array.isArray(d.teachers)) d.teachers = [];
   if(!Array.isArray(d.courses)) d.courses = [];
   if(!Array.isArray(d.records)) d.records = [];
   if(!Array.isArray(d.schedules)) d.schedules = [];
+  if(!Array.isArray(d.assessments)) d.assessments = [];
 
   if(!d.settings || typeof d.settings !== 'object'){
     d.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -437,19 +476,19 @@ function migrate(d){
   d.students.forEach(s=>{ s.sinif = normalizeClass(s.sinif); });
   d.records.forEach(r=>{ r.cls = normalizeClass(r.cls); });
 
-  d._v = 8;
+  d._v = 9;
   return d;
 }
 
-/* ⭐ SUPABASE'DEN YÜKLE */
 async function sbLoadAll(){
   console.log('🔄 Supabase\'den veriler yükleniyor…');
-  const [tRes, cRes, sRes, rRes, scRes] = await Promise.all([
+  const [tRes, cRes, sRes, rRes, scRes, asRes] = await Promise.all([
     sb.from('teachers').select('*'),
     sb.from('courses').select('*'),
     sb.from('students').select('*'),
     sb.from('records').select('*'),
-    sb.from('schedules').select('*')
+    sb.from('schedules').select('*'),
+    sb.from('assessments').select('*').then(r => r).catch(() => ({ data: [], error: true }))
   ]);
 
   if(tRes.error) throw new Error('Tablo eksik veya RLS hatası: ' + tRes.error.message);
@@ -459,8 +498,8 @@ async function sbLoadAll(){
   let courses  = cRes.data || [];
   let students = sRes.data || [];
   let records  = rRes.data || [];
+  let assessments = (asRes.error ? [] : (asRes.data || []));
 
-  /* ⭐ İLK ÇALIŞTIRMA: tablolar boşsa varsayılanları yükle */
   if(teachers.length === 0){
     const defT = DEFAULT_TEACHERS.map(n=>({ id: 't#'+uid(), ad: n, brans: '', role: userKey(n)===ADMIN_KEY?ROLE_ADMIN:ROLE_TEACHER }));
     const defC = DEFAULT_COURSES.map(n=>({ id: 'c#'+uid(), ad: n }));
@@ -474,25 +513,29 @@ async function sbLoadAll(){
     teachers, courses, students,
     records: records.map(r => ({ id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher, entries: r.entries||{}, createdAt: r.created_at, updatedAt: r.updated_at })),
     schedules: schedules,
+    assessments: assessments.map(a => ({
+      id: a.id, teacher: a.teacher || '', cls: a.cls || '', subject: a.subject || '',
+      term: a.term || '', year: a.year || '', date: a.date || '',
+      numberStudents: a.number_students || 0,
+      rows: a.rows || [],
+      createdAt: a.created_at, updatedAt: a.updated_at
+    })),
     settings: null,
-    _v: 8
+    _v: 9
   };
   DB = migrate(DB);
-  console.log(`✅ Yüklendi: ${DB.teachers.length} öğretmen, ${DB.courses.length} ders, ${DB.students.length} öğrenci, ${DB.records.length} kayıt, ${DB.schedules.length} program`);
+  console.log(`✅ Yüklendi: ${DB.teachers.length} öğretmen, ${DB.courses.length} ders, ${DB.students.length} öğrenci, ${DB.records.length} kayıt, ${DB.schedules.length} program, ${DB.assessments.length} değerlendirme`);
 }
 
-/* ⭐ SATIR BAZLI KAYIT FONKSİYONLARI */
+/* SATIR BAZLI KAYIT FONKSİYONLARI */
 async function sbUpsertTeacher(t){
-  const { error } = await sb.from('teachers').upsert({
-    id: t.id, ad: t.ad, brans: t.brans || '', role: t.role || ROLE_TEACHER
-  });
+  const { error } = await sb.from('teachers').upsert({ id: t.id, ad: t.ad, brans: t.brans || '', role: t.role || ROLE_TEACHER });
   if(error) throw error;
 }
 async function sbDeleteTeacher(id){
   const { error } = await sb.from('teachers').delete().eq('id', id);
   if(error) throw error;
 }
-
 async function sbUpsertCourse(c){
   const { error } = await sb.from('courses').upsert({ id: c.id, ad: c.ad });
   if(error) throw error;
@@ -501,18 +544,14 @@ async function sbDeleteCourse(id){
   const { error } = await sb.from('courses').delete().eq('id', id);
   if(error) throw error;
 }
-
 async function sbUpsertStudent(s){
-  const { error } = await sb.from('students').upsert({
-    id: s.id, sinif: s.sinif, no: s.no, soyad: s.soyad, ad: s.ad || ''
-  });
+  const { error } = await sb.from('students').upsert({ id: s.id, sinif: s.sinif, no: s.no, soyad: s.soyad, ad: s.ad || '' });
   if(error) throw error;
 }
 async function sbDeleteStudent(id){
   const { error } = await sb.from('students').delete().eq('id', id);
   if(error) throw error;
 }
-
 async function sbUpsertRecord(r){
   const { error } = await sb.from('records').upsert({
     id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher || '',
@@ -524,7 +563,6 @@ async function sbDeleteRecord(id){
   const { error } = await sb.from('records').delete().eq('id', id);
   if(error) throw error;
 }
-
 async function sbUpsertSchedule(s){
   const { error } = await sb.from('schedules').upsert({
     id: s.id, teacher: s.teacher, day: s.day, period: s.period,
@@ -537,7 +575,22 @@ async function sbDeleteSchedule(id){
   if(error) throw error;
 }
 
-/* ⭐ TOPLU YAZMA — sadece paylaşım içe aktarma ve yedek geri yüklemede kullanılır */
+/* ⭐ YENİ: Değerlendirme kaydı — satır bazlı */
+async function sbUpsertAssessment(a){
+  const { error } = await sb.from('assessments').upsert({
+    id: a.id, teacher: a.teacher || '', cls: a.cls || '', subject: a.subject || '',
+    term: a.term || '', year: a.year || '', date: a.date || '',
+    number_students: a.numberStudents || 0,
+    rows: a.rows || [],
+    created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null
+  });
+  if(error) throw error;
+}
+async function sbDeleteAssessment(id){
+  const { error } = await sb.from('assessments').delete().eq('id', id);
+  if(error) throw error;
+}
+
 async function sbBulkUpsertAll(){
   try{
     if(DB.teachers.length) await sb.from('teachers').upsert(DB.teachers.map(t=>({ id:t.id, ad:t.ad, brans:t.brans||'', role:t.role||ROLE_TEACHER })));
@@ -545,6 +598,12 @@ async function sbBulkUpsertAll(){
     if(DB.students.length) await sb.from('students').upsert(DB.students.map(s=>({ id:s.id, sinif:s.sinif, no:s.no, soyad:s.soyad, ad:s.ad||'' })));
     if(DB.records.length)  await sb.from('records').upsert(DB.records.map(r=>({ id:r.id, tarih:r.tarih, cls:r.cls, ders:r.ders, teacher:r.teacher||'', entries:r.entries||{}, created_at:r.createdAt||Date.now(), updated_at:r.updatedAt||null })));
     if(DB.schedules.length) await sb.from('schedules').upsert(DB.schedules);
+    if(DB.assessments.length) await sb.from('assessments').upsert(DB.assessments.map(a=>({
+      id: a.id, teacher: a.teacher, cls: a.cls, subject: a.subject,
+      term: a.term, year: a.year, date: a.date,
+      number_students: a.numberStudents || 0, rows: a.rows || [],
+      created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null
+    })));
     console.log('💾 Toplu yazma tamamlandı');
   }catch(e){ alert('Toplu kayıt hatası: ' + (e.message||e)); console.error(e); }
 }
@@ -577,7 +636,6 @@ function getStudentStats(studentId){
   const c = { devam:{var:0,gec:0,yok:0,izinli:0}, arac:{tam:0,eksik:0,yok:0}, odev:{yapildi:0,kismi:0,yapilmadi:0}, katilim:{yuksek:0,orta:0,dusuk:0} };
   const history = [];
   const dailyAbsences = {};
-
   visibleRecords().forEach(r=>{
     const e = (r.entries||{})[studentId];
     if(!e) return;
@@ -591,7 +649,6 @@ function getStudentStats(studentId){
     if(e.katilim) c.katilim[e.katilim] = (c.katilim[e.katilim]||0)+1;
     history.push({ r, e });
   });
-
   let totalAbsenceDays = 0;
   let rawAbsenceLessons = 0;
   for(const date in dailyAbsences){
@@ -600,7 +657,6 @@ function getStudentStats(studentId){
     if (day.yok >= 2) totalAbsenceDays += 1.0;
     else if (day.yok === 1) totalAbsenceDays += 0.5;
   }
-
   const dT = c.devam.var+c.devam.gec+c.devam.yok;
   const dV = c.devam.var + c.devam.gec*0.5;
   const aT = c.arac.tam+c.arac.eksik+c.arac.yok;
@@ -609,7 +665,6 @@ function getStudentStats(studentId){
   const oV = c.odev.yapildi + c.odev.kismi*0.5;
   const kT = c.katilim.yuksek+c.katilim.orta+c.katilim.dusuk;
   const kV = c.katilim.yuksek*3 + c.katilim.orta*2 + c.katilim.dusuk*1;
-
   const stats = {
     counts: c, history, totalRecords: history.length,
     devamPct: dT ? dV/dT*100 : null,
@@ -622,16 +677,8 @@ function getStudentStats(studentId){
     aracYokCount: c.arac.yok,
     warnings: []
   };
-  if(stats.absenceDays > ABSENCE_LIMIT) stats.warnings.push({
-    type:'devam', level:'bad',
-    msg:`${stats.absenceDays} gün devamsızlık (sınır: ${ABSENCE_LIMIT} gün)`,
-    count: stats.absenceDays
-  });
-  if(stats.aracYokCount > MATERIAL_LIMIT) stats.warnings.push({
-    type:'arac', level:'bad',
-    msg:`${stats.aracYokCount} kez araç-gereç getirmedi (sınır: ${MATERIAL_LIMIT} kez)`,
-    count: stats.aracYokCount
-  });
+  if(stats.absenceDays > ABSENCE_LIMIT) stats.warnings.push({ type:'devam', level:'bad', msg:`${stats.absenceDays} gün devamsızlık (sınır: ${ABSENCE_LIMIT} gün)`, count: stats.absenceDays });
+  if(stats.aracYokCount > MATERIAL_LIMIT) stats.warnings.push({ type:'arac', level:'bad', msg:`${stats.aracYokCount} kez araç-gereç getirmedi (sınır: ${MATERIAL_LIMIT} kez)`, count: stats.aracYokCount });
   return stats;
 }
 
@@ -683,6 +730,7 @@ function render(){
   else if(currentView==='teachers') renderTeachers();
   else if(currentView==='courses') renderCourses();
   else if(currentView==='reports') renderReports();
+  else if(currentView==='assessment') renderAssessment();
   else if(currentView==='settings') renderSettings();
 }
 
@@ -887,21 +935,16 @@ function renderSchedule(){
       const recDate = cell.dataset.date;
       const lessonId = cell.dataset.lessonId;
       const recordId = cell.dataset.recordId;
-
       if(holidayInfo){ alert('🎉 Bu hafta tatil. Ders girişi yapılamaz.'); return; }
-
       if(!lessonId){
         if(!canEditSchedule(scheduleFilter.teacher)){ alert('Bu programı düzenleme yetkiniz yok.'); return; }
         openScheduleEdit({ id: null, teacher: scheduleFilter.teacher, day, period, subject: '', cls: '', room: '' });
         return;
       }
       if(recordId){ openRecord(recordId); return; }
-
       const lesson = DB.schedules.find(s => s.id === lessonId);
       if(!lesson) return;
-      if(isPastWeek && !isAdmin(CURRENT_USER)){
-        alert('⚠️ Geçmiş haftalara sadece yönetici kayıt girebilir.'); return;
-      }
+      if(isPastWeek && !isAdmin(CURRENT_USER)){ alert('⚠️ Geçmiş haftalara sadece yönetici kayıt girebilir.'); return; }
       FS = { editId: null, cls: lesson.cls, ders: lesson.subject, teacher: lesson.teacher, tarih: recDate, entries: {}, fromSchedule: true };
       currentView = 'form';
       [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='form'));
@@ -910,16 +953,12 @@ function renderSchedule(){
   });
 }
 
-function canEditSchedule(teacher){
-  if(isAdmin(CURRENT_USER)) return true;
-  return normKey(teacher) === normKey(CURRENT_USER);
-}
+function canEditSchedule(teacher){ if(isAdmin(CURRENT_USER)) return true; return normKey(teacher) === normKey(CURRENT_USER); }
 
 function openScheduleEdit(lesson){
   const isNew = !lesson.id;
   const courses = courseNames();
   const clsList = classes();
-
   showModal(`
     <div class="modal-head">
       <h3>${isNew ? '➕ Ders Ekle' : '✏️ Dersi Düzenle'} — ${lesson.day} ${lesson.period}. Ders</h3>
@@ -944,16 +983,13 @@ function openScheduleEdit(lesson){
       <button class="btn" onclick="closeModal()">İptal</button>
     </div>
   `);
-
   document.getElementById('schSubject').focus();
-
   document.getElementById('schSave').onclick = async () => {
     const subject = document.getElementById('schSubject').value.trim();
     const cls = normalizeClass(document.getElementById('schCls').value);
     const room = document.getElementById('schRoom').value.trim();
     if(!subject){ alert('Ders adı giriniz.'); return; }
     if(!cls){ alert('Sınıf giriniz.'); return; }
-
     if(isNew){
       const newLesson = { id: uid(), teacher: lesson.teacher, day: lesson.day, period: lesson.period, subject, cls, room };
       DB.schedules.push(newLesson);
@@ -965,7 +1001,6 @@ function openScheduleEdit(lesson){
     closeModal();
     renderSchedule();
   };
-
   if(!isNew){
     document.getElementById('schDel').onclick = async () => {
       if(!confirm(`${lesson.subject} dersi silinsin mi?`)) return;
@@ -982,12 +1017,10 @@ function printSchedule(teacher, week){
   const mySchedules = DB.schedules.filter(s => normKey(s.teacher) === normKey(teacher));
   const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
   const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
   const weekStart = getWeekStart(week, settings);
   const weekStartDate = strToDate(weekStart);
   const dayDates = days.map((d, i) => dateToStr(addDays(weekStartDate, i)));
   const holidayInfo = isHoliday(weekStart, settings);
-
   const rowsHtml = periods.map(p=>{
     const cells = days.map((d, i)=>{
       const lesson = mySchedules.find(s => s.day === d && parseInt(s.period) === p);
@@ -1000,7 +1033,6 @@ function printSchedule(teacher, week){
     }).join('');
     return `<tr><td style="border:1px solid #ccc;padding:8px;background:#f5f8fe;font-weight:700;text-align:center">${p}</td>${cells}</tr>`;
   }).join('');
-
   showModal(`
     <div class="modal-head no-print">
       <h3>🖨️ Ders Programı — ${esc(teacher)} (${week}. Hafta)</h3>
@@ -1048,7 +1080,6 @@ function openScheduleImport(teacher){
       <button class="btn" onclick="closeModal()">İptal</button>
     </div>
   `);
-
   document.getElementById('schFile').onchange = e => {
     const file = e.target.files[0]; if(!file) return;
     const reader = new FileReader();
@@ -1058,7 +1089,6 @@ function openScheduleImport(teacher){
         const wb = XLSX.read(data, {type:'array'});
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-
         let added = 0;
         const newLessons = [];
         rows.forEach(r => {
@@ -1068,7 +1098,6 @@ function openScheduleImport(teacher){
           const subject = String(r[2]).trim();
           const cls = normalizeClass(r[3]);
           const room = String(r[4]||'').trim();
-
           if(['Pazartesi','Salı','Çarşamba','Perşembe','Cuma'].includes(day) && period > 0 && subject) {
             const lesson = { id: uid(), teacher, day, period, subject, cls, room };
             DB.schedules.push(lesson);
@@ -1076,9 +1105,7 @@ function openScheduleImport(teacher){
             added++;
           }
         });
-
         if(added > 0) {
-          /* ⭐ Satır bazlı upsert */
           for(const l of newLessons) await sbUpsertSchedule(l);
           closeModal();
           alert(`✅ ${added} ders programı eklendi.`);
@@ -1274,31 +1301,19 @@ function renderForm(){
   if(!clsList.includes(FS.cls)) FS.cls = clsList[0] || '';
   const teachers = teacherNames();
   const courses = courseNames();
-
   if(clsList.length === 0){
-    app.innerHTML = `<div class="card"><div class="empty">Henüz sınıf/öğrenci eklenmemiş. Önce "Öğrenciler" sekmesinden öğrenci ekleyin.</div></div>`;
+    app.innerHTML = `<div class="card"><div class="empty">Henüz sınıf/öğrenci eklenmemiş.</div></div>`;
     return;
   }
-
   app.innerHTML = `
     <div class="card">
       <h3>📝 Ders Öğrenci Takip Formu</h3>
-      <p class="hint">${FS.editId ? '✏️ <b>Mevcut kayıt düzenleniyor.</b>' : (FS.fromSchedule ? '📅 <b>Ders programından gelindi</b> — bilgiler otomatik dolduruldu.' : 'Yeni kayıt oluşturuyorsunuz.')} Sütun başlıklarındaki <b>toplu işaretle</b> butonlarıyla tüm öğrencileri işaretleyebilirsiniz.</p>
+      <p class="hint">${FS.editId ? '✏️ <b>Mevcut kayıt düzenleniyor.</b>' : (FS.fromSchedule ? '📅 <b>Ders programından gelindi</b> — bilgiler otomatik dolduruldu.' : 'Yeni kayıt oluşturuyorsunuz.')}</p>
       <div class="grid" style="margin-top:12px">
-        <label class="fld">SINIF
-          <select id="fCls">${clsList.map(c=>`<option ${c===FS.cls?'selected':''}>${esc(c)}</option>`).join('')}</select>
-        </label>
-        <label class="fld">DERSİN ADI
-          <input id="fDers" list="courseList" value="${esc(FS.ders)}" placeholder="Seçiniz veya yazınız…">
-          <datalist id="courseList">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-        </label>
-        <label class="fld">DERSİN ÖĞRETMENİ
-          <input id="fTeacher" list="teacherList" value="${esc(FS.teacher)}" placeholder="Seçiniz veya yazınız…">
-          <datalist id="teacherList">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
-        </label>
-        <label class="fld">DERSİN TARİHİ
-          <input type="date" id="fTarih" value="${esc(FS.tarih)}">
-        </label>
+        <label class="fld">SINIF <select id="fCls">${clsList.map(c=>`<option ${c===FS.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+        <label class="fld">DERSİN ADI <input id="fDers" list="courseList" value="${esc(FS.ders)}" placeholder="Seçiniz veya yazınız…"><datalist id="courseList">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label class="fld">DERSİN ÖĞRETMENİ <input id="fTeacher" list="teacherList" value="${esc(FS.teacher)}" placeholder="Seçiniz veya yazınız…"><datalist id="teacherList">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
+        <label class="fld">DERSİN TARİHİ <input type="date" id="fTarih" value="${esc(FS.tarih)}"></label>
       </div>
       <div class="row">
         <button class="btn primary" id="btnSave">💾 Kaydet</button>
@@ -1309,26 +1324,21 @@ function renderForm(){
         <span class="hint" id="fInfo" style="margin-left:auto"></span>
       </div>
     </div>
-
     <div class="card">
       <div class="tbl-wrap">
         <table class="tbl">
           <thead><tr>
             <th>SNO</th><th>ADI SOYADI</th>
-            <th>DEVAM / DEVAMSIZLIK
-              <span class="th-hint">V = Var · G = Geç · Y = Yok · İ = İzinli</span>
+            <th>DEVAM / DEVAMSIZLIK <span class="th-hint">V = Var · G = Geç · Y = Yok · İ = İzinli</span>
               <button class="col-all-btn" data-col-bulk="devam" data-col-value="var">📋 Tümünü Var İşaretle</button>
             </th>
-            <th>DERS ARAÇ GEREÇLER
-              <span class="th-hint">T = Tam · E = Eksik · Y = Yok</span>
+            <th>DERS ARAÇ GEREÇLER <span class="th-hint">T = Tam · E = Eksik · Y = Yok</span>
               <button class="col-all-btn" data-col-bulk="arac" data-col-value="tam">📋 Tümünü Tam İşaretle</button>
             </th>
-            <th>ÖDEVLER
-              <span class="th-hint">Y = Yapıldı · K = Kısmi · N = Yapılmadı</span>
+            <th>ÖDEVLER <span class="th-hint">Y = Yapıldı · K = Kısmi · N = Yapılmadı</span>
               <button class="col-all-btn" data-col-bulk="odev" data-col-value="yapildi">📋 Tümünü Yapıldı İşaretle</button>
             </th>
-            <th>DERSE KATILIM
-              <span class="th-hint">Y = Yüksek · O = Orta · D = Düşük</span>
+            <th>DERSE KATILIM <span class="th-hint">Y = Yüksek · O = Orta · D = Düşük</span>
               <button class="col-all-btn" data-col-bulk="katilim" data-col-value="yuksek">📋 Tümünü Yüksek İşaretle</button>
             </th>
             <th>DÜŞÜNCELER</th>
@@ -1338,27 +1348,15 @@ function renderForm(){
       </div>
     </div>
   `;
-
   document.getElementById('fCls').onchange = e => { FS.cls = e.target.value; renderBody(); };
   document.getElementById('fDers').oninput = e => FS.ders = e.target.value;
   document.getElementById('fTeacher').oninput = e => FS.teacher = e.target.value;
   document.getElementById('fTarih').onchange = e => { FS.tarih = e.target.value; updateInfo(); };
-
-  document.getElementById('btnAllVar').onclick = ()=>{
-    studentsOf(FS.cls).forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {devam:'var'}); });
-    renderBody();
-  };
-  document.getElementById('btnClear').onclick = ()=>{
-    if(!confirm('Bu formdaki tüm işaretlemeler silinsin mi?')) return;
-    FS.entries = {}; renderBody();
-  };
+  document.getElementById('btnAllVar').onclick = ()=>{ studentsOf(FS.cls).forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {devam:'var'}); }); renderBody(); };
+  document.getElementById('btnClear').onclick = ()=>{ if(!confirm('Bu formdaki tüm işaretlemeler silinsin mi?')) return; FS.entries = {}; renderBody(); };
   document.getElementById('btnReset').onclick = ()=>{ FS = newFormState(FS.cls); renderForm(); };
   document.getElementById('btnSave').onclick = ()=>saveRecord(false);
-
-  if(FS.fromSchedule){
-    document.getElementById('btnSaveReturn').onclick = ()=>saveRecord(true);
-  }
-
+  if(FS.fromSchedule){ document.getElementById('btnSaveReturn').onclick = ()=>saveRecord(true); }
   app.querySelectorAll('[data-col-bulk]').forEach(btn=>{
     btn.onclick = (e) => {
       e.stopPropagation();
@@ -1370,11 +1368,9 @@ function renderForm(){
       const valueLabel = LABEL[field][value];
       if(!confirm(`Tüm öğrenciler için "${fieldLabel}" sütununu "${valueLabel}" olarak işaretlemek istiyor musunuz? (${list.length} öğrenci)`)) return;
       list.forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {[field]: value}); });
-      renderBody();
-      updateInfo();
+      renderBody(); updateInfo();
     };
   });
-
   renderBody();
 }
 
@@ -1390,14 +1386,9 @@ function renderBody(){
   const body = document.getElementById('fBody');
   if(!body) return;
   const list = studentsOf(FS.cls);
-  if(!list.length){
-    body.innerHTML = `<tr><td colspan="7" class="empty">Bu sınıfta öğrenci yok.</td></tr>`;
-    updateInfo(); return;
-  }
-
+  if(!list.length){ body.innerHTML = `<tr><td colspan="7" class="empty">Bu sınıfta öğrenci yok.</td></tr>`; updateInfo(); return; }
   const warnMap = {};
   list.forEach(s=>{ warnMap[s.id] = getStudentStats(s.id); });
-
   body.innerHTML = list.map(s=>{
     const e = FS.entries[s.id] || {};
     const w = warnMap[s.id]?.warnings || [];
@@ -1412,7 +1403,6 @@ function renderBody(){
       <td><input class="note" data-note="${s.id}" value="${esc(e.dusunce||'')}" placeholder="Not…"></td>
     </tr>`;
   }).join('');
-
   body.querySelectorAll('.seg').forEach(seg=>{
     seg.onclick = ev=>{
       const b = ev.target.closest('button[data-v]');
@@ -1421,30 +1411,17 @@ function renderBody(){
       const cur = FS.entries[sid] || {};
       cur[field] = (cur[field]===val) ? null : val;
       FS.entries[sid] = cur;
-      [...seg.children].forEach(x=>{
-        const on = x.dataset.v === cur[field];
-        x.className = on ? 'on ' + (OPT[field].find(o=>o[0]===x.dataset.v)||[])[2] : '';
-      });
+      [...seg.children].forEach(x=>{ const on = x.dataset.v === cur[field]; x.className = on ? 'on ' + (OPT[field].find(o=>o[0]===x.dataset.v)||[])[2] : ''; });
       updateInfo();
     };
   });
-
-  body.querySelectorAll('input[data-note]').forEach(inp=>{
-    inp.oninput = ()=>{
-      const sid = inp.dataset.note;
-      FS.entries[sid] = FS.entries[sid] || {};
-      FS.entries[sid].dusunce = inp.value;
-    };
-  });
-
+  body.querySelectorAll('input[data-note]').forEach(inp=>{ inp.oninput = ()=>{ const sid = inp.dataset.note; FS.entries[sid] = FS.entries[sid] || {}; FS.entries[sid].dusunce = inp.value; }; });
   updateInfo();
 }
 
 function segHtml(field, sid, val){
   return `<div class="seg" data-field="${field}" data-sid="${sid}">` +
-    OPT[field].map(([v,label,tone])=>
-      `<button type="button" data-v="${v}" class="${val===v?'on '+tone:''}" title="${label}">${SHORT[field][v]}</button>`
-    ).join('') + `</div>`;
+    OPT[field].map(([v,label,tone])=>`<button type="button" data-v="${v}" class="${val===v?'on '+tone:''}" title="${label}">${SHORT[field][v]}</button>`).join('') + `</div>`;
 }
 
 async function saveRecord(returnToSchedule, skipDupCheck){
@@ -1452,17 +1429,12 @@ async function saveRecord(returnToSchedule, skipDupCheck){
   if(!FS.cls){ alert('Sınıf seçiniz.'); return; }
   if(!FS.ders.trim()){ alert('Lütfen "Dersin Adı" alanını doldurun.'); return; }
   if(!FS.tarih){ alert('Lütfen tarih seçiniz.'); return; }
-
   const dersNorm = FS.ders.trim();
   const tName = FS.teacher.trim();
-
   if(!skip){
-    const dup = DB.records.find(r =>
-      r.id !== FS.editId && r.tarih === FS.tarih && r.cls === FS.cls && normKey(r.ders) === normKey(dersNorm) && normKey(r.teacher) === normKey(tName)
-    );
+    const dup = DB.records.find(r => r.id !== FS.editId && r.tarih === FS.tarih && r.cls === FS.cls && normKey(r.ders) === normKey(dersNorm) && normKey(r.teacher) === normKey(tName));
     if(dup){ showDuplicateWarning(dup, returnToSchedule); return; }
   }
-
   const entries = {};
   let cnt = 0;
   for(const sid in FS.entries){
@@ -1473,19 +1445,14 @@ async function saveRecord(returnToSchedule, skipDupCheck){
       cnt++;
     }
   }
-
   if(tName && !teacherExists(tName)){
     const newT = { id: uid(), ad: tName.toUpperCase(), brans:'', role: ROLE_TEACHER };
     DB.teachers.push(newT);
     await sbUpsertTeacher(newT);
   }
-
   if(FS.editId){
     const r = DB.records.find(x=>x.id===FS.editId);
-    if(r){
-      Object.assign(r, { cls:FS.cls, ders:dersNorm, teacher:tName, tarih:FS.tarih, entries, updatedAt:Date.now() });
-      await sbUpsertRecord(r);
-    }
+    if(r){ Object.assign(r, { cls:FS.cls, ders:dersNorm, teacher:tName, tarih:FS.tarih, entries, updatedAt:Date.now() }); await sbUpsertRecord(r); }
     alert('✅ Kayıt güncellendi.');
   }else{
     const newRec = { id: uid(), cls: FS.cls, ders: dersNorm, teacher: tName, tarih: FS.tarih, entries, createdAt: Date.now() };
@@ -1493,25 +1460,14 @@ async function saveRecord(returnToSchedule, skipDupCheck){
     await sbUpsertRecord(newRec);
     alert('✅ Kayıt eklendi. (' + cnt + ' öğrenci)');
   }
-
-  if(returnToSchedule){
-    FS = null;
-    currentView = 'schedule';
-    [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='schedule'));
-    renderSchedule();
-    return;
-  }
-
+  if(returnToSchedule){ FS = null; currentView = 'schedule'; [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='schedule')); renderSchedule(); return; }
   FS = newFormState(FS.cls);
   renderForm();
 }
 
 function showDuplicateWarning(dup, returnToSchedule){
   showModal(`
-    <div class="modal-head">
-      <h3>⚠️ Bu Ders Kaydı Zaten Mevcut</h3>
-      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
-    </div>
+    <div class="modal-head"><h3>⚠️ Bu Ders Kaydı Zaten Mevcut</h3><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
     <p style="font-size:13px;margin-bottom:12px">Bu sınıf + ders + tarih + öğretmen kombinasyonu daha önce arşive eklenmiş.</p>
     <div style="background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin-bottom:12px">
       <div style="font-size:13px"><b>Tarih:</b> ${fmtDate(dup.tarih)}</div>
@@ -1544,7 +1500,6 @@ function renderArchive(){
     const q = archiveFilter.q.toLowerCase();
     list = list.filter(r=>(r.ders||'').toLowerCase().includes(q) || (r.teacher||'').toLowerCase().includes(q));
   }
-
   app.innerHTML = `
     <div class="card">
       <h3>🗂️ Kayıt Arşivi</h3>
@@ -1562,7 +1517,6 @@ function renderArchive(){
         <span class="hint" style="margin-left:auto">${list.length} kayıt</span>
       </div>
     </div>
-
     <div class="card">
       <div class="tbl-wrap">
         <table class="tbl">
@@ -1589,7 +1543,6 @@ function renderArchive(){
       </div>
     </div>
   `;
-
   document.getElementById('aCls').onchange = e=>{ archiveFilter.cls=e.target.value; renderArchive(); };
   document.getElementById('aTeacher').oninput = e=>{ archiveFilter.teacher=e.target.value; renderArchive(); };
   document.getElementById('aFrom').onchange = e=>{ archiveFilter.from=e.target.value; renderArchive(); };
@@ -1597,14 +1550,7 @@ function renderArchive(){
   document.getElementById('aQ').oninput = e=>{ archiveFilter.q=e.target.value; renderArchive(); };
   document.getElementById('aClear').onclick = ()=>{ archiveFilter={cls:'',teacher:'',from:'',to:'',q:''}; renderArchive(); };
   document.getElementById('aCsv').onclick = ()=>exportCsv(list);
-
-  /* ⭐ Öğretmen adına tıklama */
-  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{
-    e.preventDefault();
-    const name = a.dataset.teacherLink;
-    if(name) openTeacherRecords(name);
-  });
-
+  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{ e.preventDefault(); const name = a.dataset.teacherLink; if(name) openTeacherRecords(name); });
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
   app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
     const r = DB.records.find(x=>x.id===b.dataset.edit);
@@ -1623,19 +1569,14 @@ function renderArchive(){
   });
 }
 
-/* ⭐ YENİ: Öğretmen kayıtlarını modal olarak göster */
 function openTeacherRecords(teacherName){
   const records = DB.records
     .filter(r => userKey(r.teacher) === userKey(teacherName))
     .sort((a,b) => (b.tarih||'').localeCompare(a.tarih||'') || (b.createdAt||0)-(a.createdAt||0));
-
   const totalStudents = new Set();
   const totalLessons = records.length;
   let totalEntries = 0;
-  records.forEach(r=>{
-    Object.keys(r.entries||{}).forEach(sid=>{ totalStudents.add(sid); totalEntries++; });
-  });
-
+  records.forEach(r=>{ Object.keys(r.entries||{}).forEach(sid=>{ totalStudents.add(sid); totalEntries++; }); });
   const rows = records.map(r=>{
     const st = calcStats([r]);
     return `<tr>
@@ -1649,7 +1590,6 @@ function openTeacherRecords(teacherName){
       <td style="text-align:right"><button class="btn sm" data-trec="${r.id}">👁️ Görüntüle</button></td>
     </tr>`;
   }).join('');
-
   showModal(`
     <div class="modal-head no-print">
       <h3>👨‍🏫 ${esc(teacherName)} — Kayıtları</h3>
@@ -1676,12 +1616,7 @@ function openTeacherRecords(teacherName){
         </table>
       </div>` : `<div class="empty">Bu öğretmenin henüz kaydı yok.</div>`}
   `);
-
-  document.querySelectorAll('[data-trec]').forEach(b=>b.onclick = ()=>{
-    const id = b.dataset.trec;
-    closeModal();
-    setTimeout(()=>openRecord(id), 100);
-  });
+  document.querySelectorAll('[data-trec]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.trec; closeModal(); setTimeout(()=>openRecord(id), 100); });
 }
 
 function editRecord(id){
@@ -1698,13 +1633,11 @@ function openRecord(id){
   if(!r) return;
   const list = studentsOf(r.cls);
   const st = calcStats([r]);
-
   const rows = list.map((s,i)=>{
     const e = (r.entries||{})[s.id] || {};
     const cell = (f)=> e[f] ? `<span class="pill ${(OPT[f].find(o=>o[0]===e[f])||[])[2]||'grey'}">${LABEL[f][e[f]]||e[f]}</span>` : '<span class="hint">—</span>';
     return `<tr><td class="num">${i+1}</td><td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td><td>${cell('devam')}</td><td>${cell('arac')}</td><td>${cell('odev')}</td><td>${cell('katilim')}</td><td>${esc(e.dusunce||'')}</td></tr>`;
   }).join('');
-
   showModal(`
     <div class="modal-head no-print">
       <div><h3>${esc(r.ders)} — ${esc(r.cls)}</h3><div class="hint">${fmtDate(r.tarih)} • Öğretmen: ${esc(r.teacher||'—')}</div></div>
@@ -1729,17 +1662,14 @@ function openStudentStats(studentId){
   const s = DB.students.find(x=>x.id===studentId);
   if(!s) return;
   const st = getStudentStats(studentId);
-
   const warnHtml = st.warnings.length ? `
     <div class="warn-box"><div class="ttl">⚠️ UYARILAR</div>
       <ul class="warn-list">${st.warnings.map(w=>`<li>${esc(w.msg)}</li>`).join('')}</ul>
     </div>` : `<div style="background:var(--ok-soft);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;margin-top:10px;color:var(--ok);font-weight:600">✅ Uyarı yok.</div>`;
-
   const historyRows = st.history.length ? st.history.sort((a,b)=>(b.r.tarih||'').localeCompare(a.r.tarih||'')).map(({r,e})=>{
     const cell = (f)=> e[f] ? `<span class="pill ${(OPT[f].find(o=>o[0]===e[f])||[])[2]||'grey'}">${LABEL[f][e[f]]||e[f]}</span>` : '—';
     return `<tr><td>${fmtDate(r.tarih)}</td><td><span class="pill brand">${esc(r.cls)}</span></td><td>${esc(r.ders)}</td><td>${esc(r.teacher||'—')}</td><td>${cell('devam')}</td><td>${cell('arac')}</td><td>${cell('odev')}</td><td>${cell('katilim')}</td><td>${esc(e.dusunce||'')}</td></tr>`;
   }).join('') : `<tr><td colspan="9" class="empty">Değerlendirme yok</td></tr>`;
-
   showModal(`
     <div class="modal-head no-print">
       <div><h3>👤 ${esc(s.soyad)} ${esc(s.ad)}</h3><div class="hint"><span class="pill brand">${esc(s.sinif)}</span> • SNO: ${s.no}</div></div>
@@ -1779,11 +1709,7 @@ function openStudentStats(studentId){
 function optDist(field, counts){
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
   if(!total) return '<span class="hint">—</span>';
-  return OPT[field].map(([v,label,tone])=>{
-    const n = counts[v]||0;
-    if(!n) return '';
-    return `<span class="pill ${tone}" style="margin-right:5px">${label}: ${n}</span>`;
-  }).filter(Boolean).join('');
+  return OPT[field].map(([v,label,tone])=>{ const n = counts[v]||0; if(!n) return ''; return `<span class="pill ${tone}" style="margin-right:5px">${label}: ${n}</span>`; }).filter(Boolean).join('');
 }
 
 let studentFilter = { cls:'', q:'' };
@@ -1793,14 +1719,11 @@ function renderStudents(){
   if(studentFilter.cls) list = list.filter(s=>s.sinif===studentFilter.cls);
   if(studentFilter.q){ const q = studentFilter.q.toLowerCase(); list = list.filter(s=>fullName(s).toLowerCase().includes(q)); }
   list.sort((a,b)=> (a.sinif.localeCompare(b.sinif,'tr')) || (a.no-b.no));
-
   const warnMap = {};
   DB.students.forEach(s=>{ warnMap[s.id] = getStudentStats(s.id); });
-
   app.innerHTML = `
     <div class="card">
       <h3>👥 Öğrenci Kayıtları</h3>
-      <p class="hint">${DB.students.length === 0 ? '⚠️ Henüz öğrenci eklenmemiş.' : 'Öğrenci adına tıklayarak detaylı istatistik görün.'}</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF FİLTRESİ <select id="sCls"><option value="">Tümü (${DB.students.length})</option>${clsList.map(c=>`<option ${studentFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
         <label class="fld">ARA <input id="sQ" value="${esc(studentFilter.q)}" placeholder="Ad veya soyad…"></label>
@@ -1815,7 +1738,6 @@ function renderStudents(){
         <span class="hint" style="margin-left:auto">${list.length} kayıt</span>
       </div>` : `<div class="row"><span class="hint" style="margin-left:auto">${list.length} kayıt</span></div>`}
     </div>
-
     ${list.length ? `
     <div class="card">
       <div class="tbl-wrap">
@@ -1834,10 +1756,8 @@ function renderStudents(){
       </div>
     </div>` : `<div class="card"><div class="empty">Öğrenci yok</div></div>`}
   `;
-
   document.getElementById('sCls').onchange = e=>{ studentFilter.cls=e.target.value; renderStudents(); };
   document.getElementById('sQ').oninput = e=>{ studentFilter.q=e.target.value; renderStudents(); };
-
   if(isAdmin(CURRENT_USER)){
     document.getElementById('sAdd').onclick = async ()=>{
       const soyad = document.getElementById('nSoyad').value.trim();
@@ -1854,7 +1774,6 @@ function renderStudents(){
     };
     document.getElementById('sImport').onclick = openStudentImport;
   }
-
   app.querySelectorAll('[data-sopen]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.sopen));
   app.querySelectorAll('[data-sview]').forEach(b=>b.onclick=()=>openStudentStats(b.dataset.sview));
   app.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async ()=>{
@@ -1877,19 +1796,14 @@ function renderStudents(){
   });
 }
 
-/* =====================================================================
-   9) ÖĞRETMENLER — ⭐ Öğretmen adına tıklayınca kayıtları görürsün
-   ===================================================================== */
 function renderTeachers(){
   const list = [...DB.teachers].sort((a,b)=>{
     if(a.role === ROLE_ADMIN && b.role !== ROLE_ADMIN) return -1;
     if(b.role === ROLE_ADMIN && a.role !== ROLE_ADMIN) return 1;
     return a.ad.localeCompare(b.ad,'tr');
   });
-
   const admin = isAdmin(CURRENT_USER);
   const adminCount = list.filter(t=>t.role === ROLE_ADMIN).length;
-
   app.innerHTML = `
     <div class="card">
       <h3>👨‍🏫 Öğretmen Kayıtları ${admin?'<span class="pill admin">👑 Yönetim Yetkisi</span>':''}</h3>
@@ -1902,7 +1816,6 @@ function renderTeachers(){
         <span class="hint" style="margin-left:auto">${list.length} öğretmen • ${adminCount} yönetim</span>
       </div>` : `<div class="row"><span class="hint" style="margin-left:auto">${list.length} öğretmen</span></div>`}
     </div>
-
     <div class="card">
       <div class="tbl-wrap">
         <table class="tbl">
@@ -1924,13 +1837,7 @@ function renderTeachers(){
       </div>
     </div>
   `;
-
-  /* ⭐ Öğretmen adına tıklama — kayıtları aç */
-  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{
-    e.preventDefault();
-    openTeacherRecords(a.dataset.teacherLink);
-  });
-
+  app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{ e.preventDefault(); openTeacherRecords(a.dataset.teacherLink); });
   if(admin){
     document.getElementById('tAdd').onclick = async ()=>{
       const ad = document.getElementById('tAd').value.trim().toUpperCase();
@@ -1979,7 +1886,6 @@ function renderTeachers(){
 function renderCourses(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
   const list = [...DB.courses].sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
-
   app.innerHTML = `
     <div class="card">
       <h3>📚 Ders Kayıtları</h3>
@@ -1998,7 +1904,6 @@ function renderCourses(){
       </div>
     </div>
   `;
-
   document.getElementById('cAdd').onclick = async ()=>{
     const ad = document.getElementById('cAd').value.trim().toUpperCase();
     if(!ad){ alert('Ders adı giriniz.'); return; }
@@ -2030,18 +1935,20 @@ function renderCourses(){
   });
 }
 
+/* =====================================================================
+   9) RAPORLAR — Değerlendirme sekmesi ayrı, burası normal raporlar
+   ===================================================================== */
 let reportFilter = { cls: '' };
 function renderReports(){
   const clsList = classes();
   if(!reportFilter.cls && clsList.length) reportFilter.cls = clsList[0];
-
   const allWarn = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
     .filter(x=>x.st.warnings.length>0)
     .sort((a,b)=> (parseInt(a.s.sinif)||0)-(parseInt(b.s.sinif)||0) || a.s.sinif.localeCompare(b.s.sinif) || (a.s.no-b.s.no));
-
   app.innerHTML = `
     <div class="card">
       <h3>📄 Raporlar</h3>
+      <p class="hint">Bu sekmede sınıf ve uyarı raporları bulunur. <b>Dönem Sonu Değerlendirme</b> için üstteki <b>"📋 Dönem Sonu Değerlendirme"</b> sekmesine gidin.</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF <select id="rCls">${clsList.map(c=>`<option ${reportFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
       </div>
@@ -2065,7 +1972,6 @@ function renderReports(){
       </div>` : `<div class="empty">Uyarı yok.</div>`}
     </div>
   `;
-
   document.getElementById('rCls').onchange = e=>{ reportFilter.cls=e.target.value; };
   document.getElementById('rClassBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewClassReport(reportFilter.cls); };
   document.getElementById('rWarnBtn').onclick = previewWarnReport;
@@ -2075,7 +1981,6 @@ function renderReports(){
 function previewClassReport(cls){
   const students = studentsOf(cls);
   const stats = students.map(s=>({ s, st: getStudentStats(s.id) }));
-
   const rowsHtml = stats.map(s=>{
     const warn = s.st.warnings.length ? '⚠️' : '';
     const tone = v => v==null ? '' : barTone(v)==='g' ? 'color:var(--ok)' : barTone(v)==='o' ? 'color:var(--warn)' : 'color:var(--bad)';
@@ -2089,7 +1994,6 @@ function previewClassReport(cls){
       <td style="font-size:11px;color:var(--bad)">${s.st.warnings.map(w=>'• '+esc(w.msg)).join('<br>')}</td>
     </tr>`;
   }).join('');
-
   showModal(`
     <div class="modal-head no-print">
       <h3>🏫 Sınıf Raporu — ${esc(cls)}</h3>
@@ -2136,26 +2040,358 @@ function previewWarnReport(){
   `);
 }
 
+/* =====================================================================
+   10) ⭐ YENİ: DÖNEM SONU DEĞERLENDİRME RAPORU
+   ===================================================================== */
+let AS = null; /* Değerlendirme state */
+
+function newAssessmentState(){
+  return {
+    id: null,          /* null = yeni */
+    teacher: CURRENT_USER || '',
+    cls: classes()[0] || '',
+    subject: '',
+    term: 'I',         /* I / II / III / IV */
+    year: (DB.settings.yearStart.split('-')[0] + '-' + DB.settings.yearEnd.split('-')[0]),
+    date: todayStr(),
+    numberStudents: 0,
+    rows: []           /* { no, name, hours, grade, pass, equiv, note } */
+  };
+}
+
+function renderAssessment(){
+  if(!AS) AS = newAssessmentState();
+
+  /* Sınıf listesi */
+  const clsList = classes();
+  const teachers = teacherNames();
+  const courses = courseNames();
+
+  /* Bu sınıftaki öğrencilerle AS.rows'u senkronize et */
+  syncAssessmentRows();
+
+  app.innerHTML = `
+    <div class="card">
+      <h3>📋 Dönem Sonu Değerlendirme Raporu</h3>
+      <p class="hint">Sınıf değerlendirme formu — elle giriş yapabilir, yazdırabilirsiniz. Değişiklikler <b>otomatik olarak</b> kaydedilir.</p>
+
+      <div class="assess-actions">
+        <select id="asExisting" style="min-width:260px">
+          <option value="">➕ Yeni Değerlendirme Formu</option>
+          ${DB.assessments.map(a => {
+            const label = `${a.cls || '—'} • ${a.subject || '—'} • ${a.term}. Dönem • ${a.teacher || '—'}`;
+            return `<option value="${a.id}" ${AS.id === a.id ? 'selected' : ''}>${esc(label)}</option>`;
+          }).join('')}
+        </select>
+        <button class="btn primary" id="asNew">➕ Yeni Form</button>
+        <button class="btn ok" id="asSave">💾 Kaydet</button>
+        <button class="btn" id="asPrint">🖨️ Yazdır</button>
+        ${AS.id ? '<button class="btn danger" id="asDelete">🗑️ Sil</button>' : ''}
+        <button class="btn" id="asRefresh" title="Öğrenci listesini sınıftan yenile">🔄 Öğrencileri Yenile</button>
+      </div>
+
+      <!-- Değerlendirme kağıdı -->
+      <div class="assess-sheet" id="assessSheet">
+        <div class="as-title">SINIF DEĞERLENDİRME FORMU</div>
+
+        <div class="as-header">
+          <div class="hf"><span class="lbl">Ders / Subject:</span>
+            <input id="asSubject" list="asCourses" value="${esc(AS.subject)}" placeholder="Ders adı…">
+            <datalist id="asCourses">${courses.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+          </div>
+          <div class="hf"><span class="lbl">Sınıf / Class:</span>
+            <input id="asCls" list="asClasses" value="${esc(AS.cls)}" placeholder="Örn: 10-A">
+            <datalist id="asClasses">${clsList.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+          </div>
+          <div class="hf"><span class="lbl">Öğretim Yılı:</span>
+            <input id="asYear" value="${esc(AS.year)}" placeholder="2026-2027">
+          </div>
+          <div class="hf"><span class="lbl">Dönem:</span>
+            <select id="asTerm">
+              <option value="I" ${AS.term==='I'?'selected':''}>I. Dönem</option>
+              <option value="II" ${AS.term==='II'?'selected':''}>II. Dönem</option>
+              <option value="III" ${AS.term==='III'?'selected':''}>III. Dönem</option>
+              <option value="IV" ${AS.term==='IV'?'selected':''}>IV. Dönem</option>
+            </select>
+          </div>
+          <div class="hf"><span class="lbl">Tarih:</span>
+            <input type="date" id="asDate" value="${esc(AS.date)}">
+          </div>
+          <div class="hf"><span class="lbl">Öğretmen:</span>
+            <input id="asTeacher" list="asTeachers" value="${esc(AS.teacher)}" placeholder="Öğretmen adı">
+            <datalist id="asTeachers">${teachers.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+          </div>
+          <div class="hf"><span class="lbl">Öğrenci Sayısı:</span>
+            <input id="asNumberStudents" type="number" value="${AS.numberStudents || 0}" min="0" style="width:90px">
+          </div>
+        </div>
+
+        <!-- Öğrenci tablosu -->
+        <table class="as-tbl">
+          <thead>
+            <tr>
+              <th style="width:32px">№</th>
+              <th>Öğrencinin Adı Soyadı</th>
+              <th style="width:80px">Ders Saati<br>Toplamı</th>
+              <th style="width:90px">Puan<br>(0–100)</th>
+              <th style="width:70px">Sınav /<br>Geçti</th>
+              <th style="width:85px">Sayısal Karşılık<br>(2–5)</th>
+              <th style="width:180px">Not / Açıklama</th>
+            </tr>
+          </thead>
+          <tbody id="asTbody"></tbody>
+        </table>
+
+        <div class="as-footnote">
+          <b>Not:</b> Puan 100 üzerinden verilir. Sayısal karşılık 2–5 arası olarak gösterilir.<br>
+          <b>Açıklama:</b> Puan 0–100 arası. Geçti/Sınav sütunu "Geçti" / "Kaldı" olarak işaretlenir.
+        </div>
+
+        <div class="as-signature">
+          <div class="sig">
+            <div class="sig-line"></div>
+            <div class="sig-lbl">Okul Müdürü</div>
+          </div>
+          <div class="sig">
+            <div class="sig-line"></div>
+            <div class="sig-lbl">Tarih: ${fmtDate(todayStr())}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  /* Başlık alanları değişince AS güncelle */
+  document.getElementById('asSubject').oninput = e => { AS.subject = e.target.value; };
+  document.getElementById('asCls').oninput = e => { AS.cls = normalizeClass(e.target.value); };
+  document.getElementById('asYear').oninput = e => { AS.year = e.target.value; };
+  document.getElementById('asTerm').onchange = e => { AS.term = e.target.value; };
+  document.getElementById('asDate').onchange = e => { AS.date = e.target.value; };
+  document.getElementById('asTeacher').oninput = e => { AS.teacher = e.target.value; };
+  document.getElementById('asNumberStudents').oninput = e => { AS.numberStudents = parseInt(e.target.value) || 0; };
+
+  /* Öğrenci satırları */
+  renderAssessmentRows();
+
+  /* Kaydet */
+  document.getElementById('asSave').onclick = async () => {
+    if(!AS.cls || !AS.subject){
+      if(!confirm('Sınıf veya ders adı boş. Yine de kaydedilsin mi?')) return;
+    }
+    syncAssessmentRows();
+    if(AS.id){
+      const existing = DB.assessments.find(x=>x.id===AS.id);
+      if(existing){
+        Object.assign(existing, {
+          teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
+          term: AS.term, year: AS.year, date: AS.date,
+          numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)),
+          updatedAt: Date.now()
+        });
+        await sbUpsertAssessment(existing);
+        alert('✅ Değerlendirme güncellendi.');
+      }
+    } else {
+      const newA = {
+        id: uid(), teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
+        term: AS.term, year: AS.year, date: AS.date,
+        numberStudents: AS.numberStudents,
+        rows: JSON.parse(JSON.stringify(AS.rows)),
+        createdAt: Date.now(), updatedAt: Date.now()
+      };
+      DB.assessments.push(newA);
+      AS.id = newA.id;
+      await sbUpsertAssessment(newA);
+      alert('✅ Değerlendirme kaydedildi.');
+    }
+    renderAssessment();
+  };
+
+  /* Yazdır */
+  document.getElementById('asPrint').onclick = () => printAssessment();
+
+  /* Yeni form */
+  document.getElementById('asNew').onclick = () => {
+    if(confirm('Yeni form başlatılsın mı? (Kaydedilmemiş değişiklikler kaybolur)')) {
+      AS = newAssessmentState();
+      renderAssessment();
+    }
+  };
+
+  /* Sil */
+  if(AS.id){
+    document.getElementById('asDelete').onclick = async () => {
+      if(!confirm('Bu değerlendirme silinsin mi?')) return;
+      await sbDeleteAssessment(AS.id);
+      DB.assessments = DB.assessments.filter(x=>x.id!==AS.id);
+      AS = newAssessmentState();
+      renderAssessment();
+    };
+  }
+
+  /* Öğrencileri yenile */
+  document.getElementById('asRefresh').onclick = () => {
+    AS.rows = [];
+    syncAssessmentRows();
+    renderAssessment();
+  };
+
+  /* Mevcut değerlendirme seç */
+  document.getElementById('asExisting').onchange = (e) => {
+    const id = e.target.value;
+    if(!id){ AS = newAssessmentState(); renderAssessment(); return; }
+    const a = DB.assessments.find(x=>x.id===id);
+    if(!a) return;
+    AS = {
+      id: a.id, teacher: a.teacher||'', cls: a.cls||'', subject: a.subject||'',
+      term: a.term||'I', year: a.year||'', date: a.date||todayStr(),
+      numberStudents: a.numberStudents||0,
+      rows: JSON.parse(JSON.stringify(a.rows||[]))
+    };
+    renderAssessment();
+  };
+}
+
+/* AS.rows'u sınıftaki öğrencilerle senkronize et (eksik olanları ekle) */
+function syncAssessmentRows(){
+  if(!AS.cls) return;
+  const list = studentsOf(AS.cls);
+  const existingByName = new Map();
+  AS.rows.forEach(r => { if(r.name) existingByName.set(r.name.toLowerCase(), r); });
+
+  const newRows = [];
+  list.forEach((s, idx) => {
+    const name = fullName(s);
+    const key = name.toLowerCase();
+    if(existingByName.has(key)){
+      newRows.push(existingByName.get(key));
+    } else {
+      newRows.push({
+        no: idx + 1,
+        name: name,
+        hours: '',
+        grade: '',
+        pass: '',
+        equiv: '',
+        note: ''
+      });
+    }
+  });
+  /* Sınıfta artık olmayanları da koru (kullanıcı elle eklemiş olabilir) */
+  AS.rows = newRows;
+  AS.numberStudents = list.length;
+}
+
+function renderAssessmentRows(){
+  const tbody = document.getElementById('asTbody');
+  if(!tbody) return;
+
+  if(!AS.rows.length){
+    tbody.innerHTML = `<tr><td colspan="7" class="empty" style="padding:20px;font-style:italic">Bu sınıfta öğrenci yok veya sınıf seçilmedi. Yukarıdaki "Sınıf" alanını doldurup "🔄 Öğrencileri Yenile"ye basın.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = AS.rows.map((r, i) => `
+    <tr>
+      <td class="no">${i+1}</td>
+      <td class="name">${esc(r.name)}</td>
+      <td><input data-as-i="${i}" data-as-field="hours" value="${esc(r.hours||'')}" placeholder="—"></td>
+      <td><input data-as-i="${i}" data-as-field="grade" value="${esc(r.grade||'')}" placeholder="0-100" maxlength="3"></td>
+      <td><input data-as-i="${i}" data-as-field="pass" value="${esc(r.pass||'')}" placeholder="Geçti/Kaldı" style="font-size:11px"></td>
+      <td><input data-as-i="${i}" data-as-field="equiv" value="${esc(r.equiv||'')}" placeholder="2-5" maxlength="3"></td>
+      <td><input data-as-i="${i}" data-as-field="note" value="${esc(r.note||'')}" placeholder="Not…"></td>
+    </tr>
+  `).join('');
+
+  /* Hücre değişikliklerini AS.rows'a yansıt */
+  tbody.querySelectorAll('input[data-as-i]').forEach(inp => {
+    inp.oninput = () => {
+      const i = parseInt(inp.dataset.asI);
+      const field = inp.dataset.asField;
+      const val = inp.value;
+
+      /* Puan 0-100 arası otomatik sınırla */
+      if(field === 'grade'){
+        const num = parseFloat(val.replace(',', '.'));
+        if(!isNaN(num)){
+          inp.value = Math.max(0, Math.min(100, num));
+          AS.rows[i][field] = inp.value;
+        } else {
+          AS.rows[i][field] = val;
+        }
+        /* Otomatik sayısal karşılık (2-5) ve geçti/kaldı */
+        const g = parseFloat(AS.rows[i].grade);
+        if(!isNaN(g) && !AS.rows[i].equiv){
+          const eq = g >= 85 ? '5' : g >= 70 ? '4' : g >= 55 ? '3' : g >= 40 ? '2' : '1';
+          AS.rows[i].equiv = eq;
+          /* Equiv input'u güncelle */
+          const eqInp = tbody.querySelector(`input[data-as-i="${i}"][data-as-field="equiv"]`);
+          if(eqInp) eqInp.value = eq;
+        }
+        if(!isNaN(g) && !AS.rows[i].pass){
+          AS.rows[i].pass = g >= 40 ? 'Geçti' : 'Kaldı';
+          const pInp = tbody.querySelector(`input[data-as-i="${i}"][data-as-field="pass"]`);
+          if(pInp) pInp.value = AS.rows[i].pass;
+        }
+        return;
+      }
+
+      AS.rows[i][field] = val;
+    };
+  });
+}
+
+/* ⭐ Değerlendirme formunu yazdır */
+function printAssessment(){
+  /* AS'den mevcut değerleri al */
+  const sheetHtml = document.getElementById('assessSheet').cloneNode(true);
+
+  /* Input değerlerini span'a çevir (yazdırmada input görünmez olabilir) */
+  sheetHtml.querySelectorAll('input, select').forEach(el => {
+    const val = el.value || '';
+    const span = document.createElement('span');
+    span.textContent = val;
+    span.style.fontWeight = '600';
+    span.style.fontSize = '12px';
+    if(el.tagName === 'INPUT' && el.type === 'date'){
+      span.textContent = val ? fmtDate(val) : '—';
+    }
+    if(!val) span.textContent = '—';
+    el.parentNode.replaceChild(span, el);
+  });
+
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>🖨️ Dönem Sonu Değerlendirme Önizleme</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+      </div>
+    </div>
+    <div id="assessmentPrintArea" style="background:#fff">
+      ${sheetHtml.outerHTML}
+    </div>
+  `);
+  /* Print stilleri tekrar uygula */
+  document.getElementById('assessmentPrintArea').style.border = '2px solid #000';
+  document.getElementById('assessmentPrintArea').style.padding = '16px 14px';
+}
+
+/* =====================================================================
+   11) AYARLAR
+   ===================================================================== */
 function renderSettings(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
   const s = DB.settings;
-
   app.innerHTML = `
     <div class="card">
       <h3>⚙️ Takvim Ayarları</h3>
       <div class="grid" style="margin-top:12px">
-        <label class="fld">DERS YILI BAŞLANGICI
-          <input type="date" id="setYearStart" value="${esc(s.yearStart)}">
-        </label>
-        <label class="fld">DERS YILI BİTİŞİ
-          <input type="date" id="setYearEnd" value="${esc(s.yearEnd)}">
-        </label>
+        <label class="fld">DERS YILI BAŞLANGICI <input type="date" id="setYearStart" value="${esc(s.yearStart)}"></label>
+        <label class="fld">DERS YILI BİTİŞİ <input type="date" id="setYearEnd" value="${esc(s.yearEnd)}"></label>
       </div>
-      <div class="row">
-        <button class="btn primary" id="setSaveDates">💾 Tarihleri Kaydet</button>
-      </div>
+      <div class="row"><button class="btn primary" id="setSaveDates">💾 Tarihleri Kaydet</button></div>
     </div>
-
     <div class="card">
       <h3>🎉 Tatil Haftaları</h3>
       <div class="tbl-wrap" style="margin-top:12px">
@@ -2163,12 +2399,8 @@ function renderSettings(){
           <thead><tr><th>Tatil Adı</th><th>Başlangıç</th><th>Bitiş</th><th style="text-align:right">İşlem</th></tr></thead>
           <tbody>
           ${s.holidays.length ? s.holidays.map((h, i) => `
-            <tr>
-              <td><b>${esc(h.name)}</b></td>
-              <td>${fmtDate(h.start)}</td>
-              <td>${fmtDate(h.end)}</td>
-              <td style="text-align:right"><button class="btn sm danger" data-hdel="${i}">🗑️ Sil</button></td>
-            </tr>
+            <tr><td><b>${esc(h.name)}</b></td><td>${fmtDate(h.start)}</td><td>${fmtDate(h.end)}</td>
+              <td style="text-align:right"><button class="btn sm danger" data-hdel="${i}">🗑️ Sil</button></td></tr>
           `).join('') : `<tr><td colspan="4" class="empty">Tatil yok</td></tr>`}
           </tbody>
         </table>
@@ -2180,7 +2412,6 @@ function renderSettings(){
         <button class="btn primary" id="hAdd">➕ Tatil Ekle</button>
       </div>
     </div>
-
     <div class="card">
       <h3>📊 Yıllık Takvim Önizleme</h3>
       <p class="hint">Toplam ${getTotalWeeks(s)} hafta • Ders yılı: ${fmtDate(s.yearStart)} – ${fmtDate(s.yearEnd)}</p>
@@ -2194,7 +2425,6 @@ function renderSettings(){
             const wsDate = strToDate(ws);
             const we = dateToStr(addDays(wsDate, 4));
             const hol = isHoliday(ws, s);
-            const isPast = we < todayStr();
             const isFuture = ws > todayStr();
             const isCurrent = ws <= todayStr() && we >= todayStr();
             let status = '';
@@ -2209,7 +2439,6 @@ function renderSettings(){
       </div>
     </div>
   `;
-
   document.getElementById('setSaveDates').onclick = async ()=>{
     const ys = document.getElementById('setYearStart').value;
     const ye = document.getElementById('setYearEnd').value;
@@ -2220,7 +2449,6 @@ function renderSettings(){
     alert('✅ Tarihler kaydedildi (yerel).');
     renderSettings();
   };
-
   app.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=async ()=>{
     const i = parseInt(b.dataset.hdel);
     const h = DB.settings.holidays[i];
@@ -2229,7 +2457,6 @@ function renderSettings(){
     alert('✅ Tatil silindi (yerel).');
     renderSettings();
   });
-
   document.getElementById('hAdd').onclick = async ()=>{
     const name = document.getElementById('hName').value.trim();
     const start = document.getElementById('hStart').value;
@@ -2244,7 +2471,7 @@ function renderSettings(){
 }
 
 /* =====================================================================
-   10) MODAL, İNDİRME, YARDIMCILAR
+   12) MODAL, İNDİRME, YARDIMCILAR
    ===================================================================== */
 function showModal(inner){
   const modal = document.getElementById('modalRoot');
@@ -2302,12 +2529,12 @@ document.getElementById('fileRestore').onchange = e=>{
       const d = JSON.parse(rd.result);
       if(!d.students || !Array.isArray(d.students)) throw new Error('Geçersiz yedek dosyası');
       if(!confirm('⚠️ Mevcut tüm veriler SİLİNİP yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
-      /* ⭐ Yedek geri yükleme: tabloları temizle + yedekten yaz */
       await sb.from('records').delete().neq('id','__none__');
       await sb.from('students').delete().neq('id','__none__');
       await sb.from('courses').delete().neq('id','__none__');
       await sb.from('teachers').delete().neq('id','__none__');
       await sb.from('schedules').delete().neq('id','__none__');
+      await sb.from('assessments').delete().neq('id','__none__');
       DB = migrate(d);
       await sbBulkUpsertAll();
       alert('✅ Yedek geri yüklendi.'); render();
@@ -2317,7 +2544,7 @@ document.getElementById('fileRestore').onchange = e=>{
 };
 
 document.getElementById('btnExportShare').onclick = ()=>{
-  const data = { type: 'talgar_share', version: 3, createdAt: Date.now(), date: todayStr(), teacher: CURRENT_USER, teachers: DB.teachers, courses: DB.courses, students: DB.students, records: visibleRecords(), schedules: DB.schedules, settings: DB.settings };
+  const data = { type: 'talgar_share', version: 4, createdAt: Date.now(), date: todayStr(), teacher: CURRENT_USER, teachers: DB.teachers, courses: DB.courses, students: DB.students, records: visibleRecords(), schedules: DB.schedules, assessments: DB.assessments, settings: DB.settings };
   download('talgar_paylasim_'+todayStr()+'_'+slugify(CURRENT_USER)+'.json', JSON.stringify(data, null, 2), 'application/json');
 };
 document.getElementById('btnImportShare').onclick = ()=>document.getElementById('fileShareImport').click();
@@ -2329,8 +2556,7 @@ document.getElementById('fileShareImport').onchange = e=>{
       const d = JSON.parse(rd.result);
       if(!d || typeof d !== 'object') throw new Error('Dosya okunamadı.');
       if(d.type !== 'talgar_share' && !(Array.isArray(d.records) && Array.isArray(d.students))) throw new Error('Geçersiz dosya.');
-
-      const diff = { newTeachers:[], newCourses:[], newStudents:[], newRecords:[], newSchedules:[], conflict:0 };
+      const diff = { newTeachers:[], newCourses:[], newStudents:[], newRecords:[], newSchedules:[], newAssessments:[], conflict:0 };
       (d.teachers||[]).forEach(t=>{ if(t.ad && !teacherExists(t.ad)) diff.newTeachers.push({ ...t, role: t.role || ROLE_TEACHER }); });
       (d.courses||[]).forEach(c=>{ if(c.ad && !courseExists(c.ad)) diff.newCourses.push(c); });
       (d.students||[]).forEach(s=>{
@@ -2346,6 +2572,7 @@ document.getElementById('fileShareImport').onchange = e=>{
         diff.newRecords.push({ ...r, cls: rc });
       });
       (d.schedules||[]).forEach(s=>{ diff.newSchedules.push(s); });
+      (d.assessments||[]).forEach(a=>{ if(a.id && !DB.assessments.find(x=>x.id===a.id)) diff.newAssessments.push(a); });
 
       showModal(`
         <div class="modal-head"><h3>📥 Paylaşım Dosyası İçe Aktarma</h3><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
@@ -2356,16 +2583,17 @@ document.getElementById('fileShareImport').onchange = e=>{
           <div class="sub-stat"><div class="k">Yeni Ders</div><div class="v" style="color:var(--ok)">${diff.newCourses.length}</div></div>
           <div class="sub-stat"><div class="k">Yeni Öğrenci</div><div class="v" style="color:var(--ok)">${diff.newStudents.length}</div></div>
           <div class="sub-stat"><div class="k">Yeni Program</div><div class="v" style="color:var(--ok)">${diff.newSchedules.length}</div></div>
+          <div class="sub-stat"><div class="k">Yeni Değerlendirme</div><div class="v" style="color:var(--ok)">${diff.newAssessments.length}</div></div>
         </div>
         <div style="margin-top:16px;display:flex;gap:8px"><button class="btn primary" id="btnApplyImport">✅ İçe Aktar</button><button class="btn" onclick="closeModal()">İptal</button></div>
       `);
       document.getElementById('btnApplyImport').onclick = async ()=>{
-        /* ⭐ Satır bazlı ekleme */
         for(const t of diff.newTeachers){ DB.teachers.push(t); await sbUpsertTeacher(t); }
         for(const c of diff.newCourses){ DB.courses.push(c); await sbUpsertCourse(c); }
         for(const s of diff.newStudents){ DB.students.push(s); await sbUpsertStudent(s); }
         for(const r of diff.newRecords){ DB.records.push(r); await sbUpsertRecord(r); }
         for(const s of diff.newSchedules){ DB.schedules.push(s); await sbUpsertSchedule(s); }
+        for(const a of diff.newAssessments){ DB.assessments.push(a); await sbUpsertAssessment(a); }
         closeModal(); alert(`✅ İçe aktarıldı.`); render();
       };
     }catch(err){ alert('Hata: ' + err.message); }
@@ -2374,7 +2602,7 @@ document.getElementById('fileShareImport').onchange = e=>{
 };
 
 /* =====================================================================
-   11) ÖĞRENCİ DOSYADAN İÇE AKTARMA
+   13) ÖĞRENCİ DOSYADAN İÇE AKTARMA
    ===================================================================== */
 let importStudents = [];
 function loadSheetJS(cb){
@@ -2382,7 +2610,6 @@ function loadSheetJS(cb){
   const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
   s.onload = () => cb(); s.onerror = () => alert('Excel kütüphanesi yüklenemedi.'); document.head.appendChild(s);
 }
-
 function openStudentImport(){
   if(!isAdmin(CURRENT_USER)){ alert('Sadece yönetim rolü öğrenci ekleyebilir.'); return; }
   const modal = document.getElementById('modalRoot');
@@ -2405,7 +2632,6 @@ function openStudentImport(){
     importStudents = parseStudentText(text); renderImportPreview();
   };
 }
-
 function handleStudentFile(e){
   const file = e.target.files[0]; if(!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
@@ -2430,7 +2656,6 @@ function handleStudentFile(e){
     reader.readAsText(file, 'UTF-8');
   }
 }
-
 function parseStudentText(text){
   text = String(text||'').replace(/^\uFEFF/, '');
   const lines = text.split(/\r?\n/).map(l=>l.replace(/\r$/,'').trim()).filter(l=>l.length>0);
@@ -2467,14 +2692,12 @@ function parseStudentText(text){
     return { soyad:r[0], ad:r[1], sinif:normalizeClass(r[2]||''), no:null };
   }).filter(s=>s && (s.soyad||s.ad));
 }
-
 function renderImportPreview(){
   const el = document.getElementById('importPreview');
   if(!el) return;
   if(!importStudents.length){ el.innerHTML = `<div class="empty" style="margin-top:16px">Hiç öğrenci algılanamadı.</div>`; return; }
   const classList = classes();
   const defCls = classList[0] || '';
-
   el.innerHTML = `
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
       <h3 style="font-size:14px;margin-bottom:10px">👁️ Önizleme — ${importStudents.length} öğrenci</h3>
@@ -2490,25 +2713,14 @@ function renderImportPreview(){
     </div>
   `;
   renderImportTable();
-
   const defClsSel = document.getElementById('impDefaultCls');
   const newClsWrap = document.getElementById('newClsWrap');
   if(classList.length){ defClsSel.value = defCls; newClsWrap.style.display='none'; }
   else { defClsSel.value = '__new__'; newClsWrap.style.display=''; }
-
   defClsSel.onchange = ()=>{ newClsWrap.style.display = defClsSel.value === '__new__' ? '' : 'none'; renderImportTable(); };
   document.getElementById('impNewCls').oninput = renderImportTable;
-  document.getElementById('impForceCls').onchange = ()=>{
-    if(document.getElementById('impForceCls').checked){
-      importStudents.forEach(s=>{ s.sinif = getSelCls(); }); renderImportTable();
-    }
-  };
-  function getSelCls(){
-    const v = defClsSel.value;
-    if(v === '__new__') return normalizeClass(document.getElementById('impNewCls').value);
-    return normalizeClass(v);
-  }
-
+  document.getElementById('impForceCls').onchange = ()=>{ if(document.getElementById('impForceCls').checked){ importStudents.forEach(s=>{ s.sinif = getSelCls(); }); renderImportTable(); } };
+  function getSelCls(){ const v = defClsSel.value; if(v === '__new__') return normalizeClass(document.getElementById('impNewCls').value); return normalizeClass(v); }
   document.getElementById('btnDoImport').onclick = async ()=>{
     const defClass = getSelCls();
     if(!defClass){ alert('Varsayılan sınıf girin.'); return; }
@@ -2526,23 +2738,16 @@ function renderImportPreview(){
       newStudents.push(newS);
       added++;
     });
-    /* ⭐ Satır bazlı upsert */
     for(const s of newStudents) await sbUpsertStudent(s);
     closeModal();
     alert(`✅ ${added} öğrenci eklendi.\n${skipped} atlandı.`);
     renderStudents();
   };
 }
-
 function renderImportTable(){
   const body = document.getElementById('impPreviewBody');
   if(!body) return;
-  const defClass = (()=>{
-    const sel = document.getElementById('impDefaultCls');
-    if(!sel) return '';
-    if(sel.value === '__new__') return normalizeClass(document.getElementById('impNewCls').value);
-    return normalizeClass(sel.value);
-  })();
+  const defClass = (()=>{ const sel = document.getElementById('impDefaultCls'); if(!sel) return ''; if(sel.value === '__new__') return normalizeClass(document.getElementById('impNewCls').value); return normalizeClass(sel.value); })();
   body.innerHTML = importStudents.map((s,i)=>{
     const cls = normalizeClass(s.sinif || defClass);
     const dup = DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad));
@@ -2562,38 +2767,30 @@ function renderImportTable(){
   });
   const summary = document.getElementById('impSummary');
   if(summary){
-    const willAdd = importStudents.filter(s=>{
-      const cls = normalizeClass(s.sinif || defClass);
-      if(!cls || !s.soyad) return false;
-      return !DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad));
-    }).length;
+    const willAdd = importStudents.filter(s=>{ const cls = normalizeClass(s.sinif || defClass); if(!cls || !s.soyad) return false; return !DB.students.find(x=>x.sinif===cls && normKey(x.soyad)===normKey(s.soyad) && normKey(x.ad)===normKey(s.ad)); }).length;
     summary.textContent = `${willAdd} eklenecek, ${importStudents.length - willAdd} atlanacak`;
   }
 }
 
 /* =====================================================================
-   12) GİRİŞ SİSTEMİ (PIN korundu)
+   14) GİRİŞ SİSTEMİ (PIN korundu)
    ===================================================================== */
 function showLogin(){
   const screen = document.getElementById('loginScreen');
   screen.classList.remove('hidden');
   const sel = document.getElementById('loginSelect');
   const input = document.getElementById('loginInput');
-
   const list = teacherNames().sort((a,b)=>{
     if(userKey(a) === ADMIN_KEY) return -1;
     if(userKey(b) === ADMIN_KEY) return 1;
     return a.localeCompare(b,'tr');
   });
-
   sel.innerHTML = list.map(n => {
     const rec = getUserRecord(n);
     const roleTag = rec && rec.role === ROLE_ADMIN ? '  👑 (Yönetim)' : '';
     return `<option value="${esc(n)}">${esc(n)}${roleTag}</option>`;
   }).join('');
-
   sel.value = ADMIN_NAME; input.value = '';
-
   document.getElementById('btnLoginSelect').onclick = ()=> tryLogin(sel.value);
   document.getElementById('btnLoginInput').onclick = ()=>{
     const name = input.value.trim();
@@ -2602,22 +2799,16 @@ function showLogin(){
   };
   input.onkeydown = (e) => { if(e.key === 'Enter') document.getElementById('btnLoginInput').click(); };
 }
-
 function tryLogin(rawName){
   if(!rawName){ alert('Kullanıcı adı boş olamaz.'); return; }
   let name = String(rawName).trim().replace(/\s+/g,' ').toUpperCase();
   if(userKey(name) === ADMIN_KEY) name = ADMIN_NAME;
-
   if(isAdmin(name)){ openPinDialog(name); return; }
   doLogin(name);
 }
-
 function openPinDialog(userName){
   showModal(`
-    <div class="modal-head">
-      <h3>🔐 Yönetim Girişi</h3>
-      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
-    </div>
+    <div class="modal-head"><h3>🔐 Yönetim Girişi</h3><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
     <div style="text-align:center;padding:14px 0">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px">👑 ${esc(userName)}</div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Yönetim yetkilerine erişmek için 6 haneli PIN kodunu girin</div>
@@ -2636,7 +2827,6 @@ function openPinDialog(userName){
       <button class="btn" onclick="closeModal()">İptal</button>
     </div>
   `);
-
   const inputs = [1,2,3,4,5,6].map(i => document.getElementById('pin'+i));
   inputs.forEach((inp, idx) => {
     inp.oninput = () => {
@@ -2659,56 +2849,38 @@ function openPinDialog(userName){
     };
   });
   inputs[0].focus();
-
   document.getElementById('pinOk').onclick = ()=>{
     const pin = inputs.map(x=>x.value).join('');
     checkPin(userName, pin, inputs);
   };
 }
-
 function checkPin(userName, pin, inputs){
   const errEl = document.getElementById('pinError');
   if(!errEl) return;
-
-  if(pin === ADMIN_PIN){
-    closeModal();
-    doLogin(userName, true);
-    return;
-  }
+  if(pin === ADMIN_PIN){ closeModal(); doLogin(userName, true); return; }
   errEl.textContent = '❌ PIN kodu hatalı. Tekrar deneyin.';
   inputs.forEach(x => { x.value = ''; x.classList.remove('filled'); });
   inputs[0].focus();
   setTimeout(()=>{ if(errEl) errEl.textContent = ''; }, 3000);
 }
-
 async function doLogin(name, viaPin){
   if(!name){ alert('Kullanıcı adı boş olamaz.'); return; }
   CURRENT_USER = name;
   saveSession(name);
-
   if(!teacherExists(name)){
     const newRole = userKey(name) === ADMIN_KEY ? ROLE_ADMIN : ROLE_TEACHER;
     const newT = { id: uid(), ad: name, brans:'', role: newRole };
     DB.teachers.push(newT);
     await sbUpsertTeacher(newT);
   }
-
   document.getElementById('loginScreen').classList.add('hidden');
   updateUserBadge();
   render();
 }
-
 async function logout(){
   const admin = isAdmin(CURRENT_USER);
-
   if(admin){
-    const answer = confirm(
-      '👑 Yönetim olarak çıkış yapıyorsunuz.\n\n' +
-      '⚠️ Çıkmadan önce tam yedek almanızı öneririz.\n\n' +
-      'Tamam = Yedek al ve çık\n' +
-      'İptal = Yedeksiz çık (ikinci bir onay istenir)'
-    );
-
+    const answer = confirm('👑 Yönetim olarak çıkış yapıyorsunuz.\n\n⚠️ Çıkmadan önce tam yedek almanızı öneririz.\n\nTamam = Yedek al ve çık\nİptal = Yedeksiz çık (ikinci bir onay istenir)');
     if(answer){
       download('talgar_tamyedek_'+slugify(CURRENT_USER)+'_'+todayStr()+'.json', JSON.stringify(DB, null, 2), 'application/json');
       await new Promise(r => setTimeout(r, 500));
@@ -2719,13 +2891,11 @@ async function logout(){
   } else {
     if(!confirm('Çıkış yapmak istediğinize emin misiniz?')) return;
   }
-
   clearSession();
   CURRENT_USER = null;
   document.getElementById('app').innerHTML = '';
   showLogin();
 }
-
 function updateUserBadge(){
   const el = document.getElementById('userName'); const role = document.getElementById('userRole');
   if(!el || !CURRENT_USER) return;
@@ -2733,19 +2903,16 @@ function updateUserBadge(){
   if(getUserRole(CURRENT_USER) === ROLE_ADMIN){ role.textContent = '👑 YÖNETİM'; role.classList.add('admin'); }
   else { role.textContent = 'Öğretmen'; role.classList.remove('admin'); }
 }
-
 document.getElementById('btnLogout').onclick = logout;
 
 /* =====================================================================
-   13) BAŞLAT
+   15) BAŞLAT
    ===================================================================== */
 (async function init(){
   const screen = document.getElementById('loginScreen');
   const card = screen.querySelector('.login-card');
   const origHtml = card.innerHTML;
-
   card.innerHTML = `<div class="logo">🎓</div><h2>ÖĞRENCİ TAKİP SİSTEMİ</h2><div class="sub">Veriler yükleniyor…</div><div style="margin-top:24px;font-size:40px">⏳</div>`;
-
   try{
     await sbLoadAll();
     DB_READY = true;
@@ -2754,9 +2921,7 @@ document.getElementById('btnLogout').onclick = logout;
     card.innerHTML = `<div class="logo" style="background:#dc2626">⚠️</div><h2>Bağlantı Hatası</h2><div style="color:#dc2626;font-size:13px;margin-top:8px">${e.message}</div><button onclick="location.reload()" style="margin-top:14px">🔄 Tekrar Dene</button>`;
     return;
   }
-
   card.innerHTML = origHtml;
-
   const session = loadSession();
   if(session){
     CURRENT_USER = session;
