@@ -204,7 +204,6 @@ th.col-action{position:relative}
 .assess-sheet .as-header .hf input{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;width:100%;font-family:'Segoe UI',sans-serif;text-align:center}
 .assess-sheet .as-header .hf select{border:0;border-bottom:1px dotted #000;border-radius:0;background:transparent;padding:0 4px;font-size:12.5px;font-weight:600;font-family:'Segoe UI',sans-serif;text-align:center}
 .assess-sheet .as-header .hf input:focus,.assess-sheet .as-header .hf select:focus{outline:none;background:#fffbe6;box-shadow:none}
-
 .assess-sheet table.as-tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-family:'Segoe UI',sans-serif}
 .assess-sheet table.as-tbl th{border:1.5px solid #000;background:#e8e8e8;padding:6px 4px;font-weight:700;text-align:center;font-size:10.5px;line-height:1.2}
 .assess-sheet table.as-tbl td{border:1px solid #000;padding:2px 4px;text-align:center;height:26px}
@@ -225,27 +224,32 @@ th.col-action{position:relative}
 
 .assess-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:#f8fafe;border-radius:10px;border:1px solid var(--line)}
 
-/* ⭐ Not dağılımı histogram */
-.histogram{display:flex;gap:6px;align-items:flex-end;height:180px;margin:14px 0;padding:14px;background:#f8fafe;border-radius:10px;border:1px solid var(--line)}
-.hist-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:50px}
-.hist-bar{width:100%;border-radius:6px 6px 0 0;background:var(--brand);transition:all .2s;min-height:4px;display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:700;font-size:11px;padding-top:4px}
-.hist-bar.tone-bad{background:var(--bad)}
-.hist-bar.tone-warn{background:var(--warn)}
-.hist-bar.tone-ok{background:var(--ok)}
-.hist-label{font-size:11px;font-weight:700;color:var(--muted)}
+/* ⭐ Histogram */
+.histogram{display:flex;align-items:flex-end;gap:6px;height:120px;padding:10px 0;border-bottom:2px solid var(--line);margin:10px 0}
+.hist-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.hist-fill{width:100%;background:linear-gradient(180deg,var(--brand),var(--brand-soft));border-radius:6px 6px 0 0;transition:height .3s;position:relative;min-height:2px}
+.hist-fill.ok{background:linear-gradient(180deg,var(--ok),var(--ok-soft))}
+.hist-fill.warn{background:linear-gradient(180deg,var(--warn),var(--warn-soft))}
+.hist-fill.bad{background:linear-gradient(180deg,var(--bad),var(--bad-soft))}
+.hist-fill .cnt{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--ink)}
+.hist-label{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.hist-label small{display:block;font-size:9px;font-weight:500}
 
-/* ⭐ Not geçmişi grafiği (SVG) */
-.chart-wrap{background:#f8fafe;border-radius:10px;padding:14px;margin:10px 0;border:1px solid var(--line)}
-.chart-wrap svg{width:100%;height:auto;display:block}
+/* ⭐ Not geçmişi grafiği */
+.grade-chart{display:flex;align-items:flex-end;gap:4px;height:140px;padding:10px 0;border-bottom:2px solid var(--line);overflow-x:auto}
+.grade-point{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:38px}
+.grade-point .gp-fill{width:100%;border-radius:5px 5px 0 0;min-height:4px;transition:height .3s}
+.grade-point .gp-val{font-size:11px;font-weight:800}
+.grade-point .gp-date{font-size:9px;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);margin-top:4px;height:40px}
+.grade-point .gp-ders{font-size:9px;color:var(--muted);text-align:center;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ⭐ Ağırlıklı ortalama tablosu */
-.weighted-table{background:#f8fafe;border-radius:10px;padding:12px;margin-top:10px}
-.weighted-table table{width:100%;font-size:12.5px;border-collapse:collapse}
-.weighted-table td{padding:4px 8px}
-.weighted-table .weight-val{text-align:center;font-weight:700}
-
-/* ⭐ Not uyarı banner */
-.grade-warn-banner{background:linear-gradient(135deg,#fef3c7,#fde68a);border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:13px;font-weight:600;color:#78350f}
+/* ⭐ Karşılaştırma tabloları */
+.rank-list{padding:0;margin:0;list-style:none}
+.rank-list li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #f0f3f9;font-size:13px}
+.rank-list li:last-child{border-bottom:0}
+.rank-list .rank-num{width:28px;text-align:center;font-weight:800}
+.rank-list .rank-name{flex:1}
+.rank-list .rank-avg{font-weight:800;min-width:60px;text-align:right}
 
 @media print{
   body.printing header.topbar,body.printing nav.tabs,body.printing #app{display:none!important}
@@ -348,7 +352,7 @@ const ROLE_TEACHER = 'teacher';
 const SESSION_KEY = 'talgar_session_v11';
 const ABSENCE_LIMIT = 5;
 const MATERIAL_LIMIT = 3;
-const GRADE_ALERT_LIMIT = 5; /* ⭐ Not ortalaması bu değerin altındaysa uyarı */
+const GRADE_WARNING = 5;   /* ⭐ Bu ortalamanın altı uyarı verir */
 const SETTINGS_ID = 'global';
 
 const DEFAULT_SETTINGS = {
@@ -396,7 +400,8 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const fmtDate = s => { if(!s) return '—'; const p=s.split('-'); return p.length===3 ? p[2]+'.'+p[1]+'.'+p[0] : s; };
 const pct = v => v==null ? '—' : Math.round(v)+'%';
 const barTone = v => v==null ? 'g' : v>=85 ? 'g' : v>=60 ? 'o' : 'r';
-const gradeTone = v => v==null ? 'var(--muted)' : v>=7 ? 'var(--ok)' : v>=5 ? 'var(--warn)' : 'var(--bad)';
+const gradeTone = v => v==null ? 'muted' : v>=7 ? 'var(--ok)' : v>=5 ? 'var(--warn)' : 'var(--bad)';
+const gradeHistTone = v => v>=9 ? 'ok' : v>=7 ? '' : v>=5 ? 'warn' : 'bad';
 const normKey = s => String(s==null ? '' : s).toLowerCase().trim();
 const userKey = s => String(s||'').toLowerCase().replace(/\s+/g,'').trim();
 const recordKey = r => `${r.tarih}|${r.cls}|${normKey(r.ders)}|${normKey(r.teacher)}`;
@@ -457,21 +462,24 @@ function getTotalWeeks(settings){
   return Math.ceil(diffDays / 7);
 }
 
-/* ⭐ Dönem tespiti (tarih aralığından) */
+/* ⭐ Dönem hesaplama (tarih → dönem) */
 function getTermFromDate(dateStr, settings){
-  if(!dateStr) return '';
-  const y = parseInt(dateStr.split('-')[0]);
-  const m = parseInt(dateStr.split('-')[1]);
-  const startYear = parseInt(settings.yearStart.split('-')[0]);
-  const yearStartMonth = parseInt(settings.yearStart.split('-')[1]);
-
-  /* Eylül-Ocak = I. Dönem, Şubat-Haziran = II. Dönem */
-  if(m >= yearStartMonth || m <= 1) return { term: 'I', year: `${startYear}-${startYear+1}` };
-  return { term: 'II', year: `${startYear}-${startYear+1}` };
+  if(!dateStr || !settings) return null;
+  const ys = strToDate(settings.yearStart);
+  const ye = strToDate(settings.yearEnd);
+  const d = strToDate(dateStr);
+  const totalDays = Math.round((ye - ys) / (1000*60*60*24));
+  const elapsed = Math.round((d - ys) / (1000*60*60*24));
+  if(elapsed < 0 || elapsed > totalDays) return null;
+  const ratio = elapsed / totalDays;
+  if(ratio < 0.25) return 'I';
+  if(ratio < 0.5) return 'II';
+  if(ratio < 0.75) return 'III';
+  return 'IV';
 }
 
 /* =====================================================================
-   2) VERİ KATMANI — SATIR BAZLI KAYIT
+   2) VERİ KATMANI
    ===================================================================== */
 let DB = { students: [], teachers: [], courses: [], records: [], schedules: [], assessments: [], settings: null, _v: 12 };
 let DB_READY = false;
@@ -539,10 +547,7 @@ async function sbLoadSettings(){
       };
     }
     return null;
-  }catch(e){
-    console.warn('Ayarlar yükleme hatası:', e);
-    return null;
-  }
+  }catch(e){ return null; }
 }
 
 async function sbUpsertSettings(settings){
@@ -555,11 +560,7 @@ async function sbUpsertSettings(settings){
       updated_at: Date.now()
     });
     if(error) throw error;
-    console.log('💾 Ayarlar kaydedildi');
-  }catch(e){
-    console.error('Ayarlar kaydedilemedi:', e);
-    throw e;
-  }
+  }catch(e){ console.error('Ayarlar kaydedilemedi:', e); throw e; }
 }
 
 async function sbLoadAll(){
@@ -609,73 +610,23 @@ async function sbLoadAll(){
   };
   DB = migrate(DB);
 
-  if(!loadedSettings){
-    await sbUpsertSettings(DB.settings);
-  }
+  if(!loadedSettings){ await sbUpsertSettings(DB.settings); }
 
   console.log(`✅ Yüklendi: ${DB.teachers.length} öğretmen, ${DB.courses.length} ders, ${DB.students.length} öğrenci, ${DB.records.length} kayıt`);
 }
 
-async function sbUpsertTeacher(t){
-  const { error } = await sb.from('teachers').upsert({ id: t.id, ad: t.ad, brans: t.brans || '', role: t.role || ROLE_TEACHER });
-  if(error) throw error;
-}
-async function sbDeleteTeacher(id){
-  const { error } = await sb.from('teachers').delete().eq('id', id);
-  if(error) throw error;
-}
-async function sbUpsertCourse(c){
-  const { error } = await sb.from('courses').upsert({ id: c.id, ad: c.ad });
-  if(error) throw error;
-}
-async function sbDeleteCourse(id){
-  const { error } = await sb.from('courses').delete().eq('id', id);
-  if(error) throw error;
-}
-async function sbUpsertStudent(s){
-  const { error } = await sb.from('students').upsert({ id: s.id, sinif: s.sinif, no: s.no, soyad: s.soyad, ad: s.ad || '' });
-  if(error) throw error;
-}
-async function sbDeleteStudent(id){
-  const { error } = await sb.from('students').delete().eq('id', id);
-  if(error) throw error;
-}
-async function sbUpsertRecord(r){
-  const { error } = await sb.from('records').upsert({
-    id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher || '',
-    entries: r.entries || {}, created_at: r.createdAt || Date.now(), updated_at: r.updatedAt || null
-  });
-  if(error) throw error;
-}
-async function sbDeleteRecord(id){
-  const { error } = await sb.from('records').delete().eq('id', id);
-  if(error) throw error;
-}
-async function sbUpsertSchedule(s){
-  const { error } = await sb.from('schedules').upsert({
-    id: s.id, teacher: s.teacher, day: s.day, period: s.period,
-    subject: s.subject, cls: s.cls || '', room: s.room || ''
-  });
-  if(error) throw error;
-}
-async function sbDeleteSchedule(id){
-  const { error } = await sb.from('schedules').delete().eq('id', id);
-  if(error) throw error;
-}
-async function sbUpsertAssessment(a){
-  const { error } = await sb.from('assessments').upsert({
-    id: a.id, teacher: a.teacher || '', cls: a.cls || '', subject: a.subject || '',
-    term: a.term || '', year: a.year || '', date: a.date || '',
-    number_students: a.numberStudents || 0,
-    rows: a.rows || [],
-    created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null
-  });
-  if(error) throw error;
-}
-async function sbDeleteAssessment(id){
-  const { error } = await sb.from('assessments').delete().eq('id', id);
-  if(error) throw error;
-}
+async function sbUpsertTeacher(t){ const { error } = await sb.from('teachers').upsert({ id: t.id, ad: t.ad, brans: t.brans || '', role: t.role || ROLE_TEACHER }); if(error) throw error; }
+async function sbDeleteTeacher(id){ const { error } = await sb.from('teachers').delete().eq('id', id); if(error) throw error; }
+async function sbUpsertCourse(c){ const { error } = await sb.from('courses').upsert({ id: c.id, ad: c.ad }); if(error) throw error; }
+async function sbDeleteCourse(id){ const { error } = await sb.from('courses').delete().eq('id', id); if(error) throw error; }
+async function sbUpsertStudent(s){ const { error } = await sb.from('students').upsert({ id: s.id, sinif: s.sinif, no: s.no, soyad: s.soyad, ad: s.ad || '' }); if(error) throw error; }
+async function sbDeleteStudent(id){ const { error } = await sb.from('students').delete().eq('id', id); if(error) throw error; }
+async function sbUpsertRecord(r){ const { error } = await sb.from('records').upsert({ id: r.id, tarih: r.tarih, cls: r.cls, ders: r.ders, teacher: r.teacher || '', entries: r.entries || {}, created_at: r.createdAt || Date.now(), updated_at: r.updatedAt || null }); if(error) throw error; }
+async function sbDeleteRecord(id){ const { error } = await sb.from('records').delete().eq('id', id); if(error) throw error; }
+async function sbUpsertSchedule(s){ const { error } = await sb.from('schedules').upsert({ id: s.id, teacher: s.teacher, day: s.day, period: s.period, subject: s.subject, cls: s.cls || '', room: s.room || '' }); if(error) throw error; }
+async function sbDeleteSchedule(id){ const { error } = await sb.from('schedules').delete().eq('id', id); if(error) throw error; }
+async function sbUpsertAssessment(a){ const { error } = await sb.from('assessments').upsert({ id: a.id, teacher: a.teacher || '', cls: a.cls || '', subject: a.subject || '', term: a.term || '', year: a.year || '', date: a.date || '', number_students: a.numberStudents || 0, rows: a.rows || [], created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null }); if(error) throw error; }
+async function sbDeleteAssessment(id){ const { error } = await sb.from('assessments').delete().eq('id', id); if(error) throw error; }
 
 async function sbBulkUpsertAll(){
   try{
@@ -684,15 +635,9 @@ async function sbBulkUpsertAll(){
     if(DB.students.length) await sb.from('students').upsert(DB.students.map(s=>({ id:s.id, sinif:s.sinif, no:s.no, soyad:s.soyad, ad:s.ad||'' })));
     if(DB.records.length)  await sb.from('records').upsert(DB.records.map(r=>({ id:r.id, tarih:r.tarih, cls:r.cls, ders:r.ders, teacher:r.teacher||'', entries:r.entries||{}, created_at:r.createdAt||Date.now(), updated_at:r.updatedAt||null })));
     if(DB.schedules.length) await sb.from('schedules').upsert(DB.schedules);
-    if(DB.assessments.length) await sb.from('assessments').upsert(DB.assessments.map(a=>({
-      id: a.id, teacher: a.teacher, cls: a.cls, subject: a.subject,
-      term: a.term, year: a.year, date: a.date,
-      number_students: a.numberStudents || 0, rows: a.rows || [],
-      created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null
-    })));
+    if(DB.assessments.length) await sb.from('assessments').upsert(DB.assessments.map(a=>({ id: a.id, teacher: a.teacher, cls: a.cls, subject: a.subject, term: a.term, year: a.year, date: a.date, number_students: a.numberStudents || 0, rows: a.rows || [], created_at: a.createdAt || Date.now(), updated_at: a.updatedAt || null })));
     if(DB.settings) await sbUpsertSettings(DB.settings);
-    console.log('💾 Toplu yazma tamamlandı');
-  }catch(e){ alert('Toplu kayıt hatası: ' + (e.message||e)); console.error(e); }
+  }catch(e){ alert('Toplu kayıt hatası: ' + (e.message||e)); }
 }
 
 /* =====================================================================
@@ -725,7 +670,8 @@ function getStudentStats(studentId){
   const dailyAbsences = {};
   let notSum = 0, notCount = 0;
   const notBySubject = {};
-  const notHistory = []; /* ⭐ Not geçmişi (tarih + not) */
+  const gradeHistory = [];
+  const termGrades = { 'I': [], 'II': [], 'III': [], 'IV': [] };
 
   visibleRecords().forEach(r=>{
     const e = (r.entries||{})[studentId];
@@ -746,7 +692,10 @@ function getStudentStats(studentId){
       if(!notBySubject[ders]) notBySubject[ders] = { sum: 0, count: 0 };
       notBySubject[ders].sum += Number(e.not);
       notBySubject[ders].count++;
-      notHistory.push({ tarih: r.tarih, ders: r.ders, not: Number(e.not), ogretmen: r.teacher, cls: r.cls });
+      gradeHistory.push({ tarih: r.tarih, ders, not: Number(e.not) });
+      /* ⭐ Dönem bazlı not toplama */
+      const term = getTermFromDate(r.tarih, DB.settings);
+      if(term && termGrades[term]) termGrades[term].push(Number(e.not));
     }
     history.push({ r, e });
   });
@@ -782,17 +731,16 @@ function getStudentStats(studentId){
     notAvg: notCount > 0 ? notSum / notCount : null,
     notCount: notCount,
     notBySubject: notBySubject,
-    notHistory: notHistory,
+    gradeHistory: gradeHistory,
+    termGrades: termGrades,
     warnings: []
   };
   if(stats.absenceDays > ABSENCE_LIMIT) stats.warnings.push({ type:'devam', level:'bad', msg:`${stats.absenceDays} gün devamsızlık (sınır: ${ABSENCE_LIMIT} gün)`, count: stats.absenceDays });
   if(stats.aracYokCount > MATERIAL_LIMIT) stats.warnings.push({ type:'arac', level:'bad', msg:`${stats.aracYokCount} kez araç-gereç getirmedi (sınır: ${MATERIAL_LIMIT} kez)`, count: stats.aracYokCount });
-  /* ⭐ YENİ: Not uyarısı */
-  if(stats.notAvg != null && stats.notAvg < GRADE_ALERT_LIMIT) stats.warnings.push({
-    type:'not', level:'bad',
-    msg:`Not ortalaması ${stats.notAvg.toFixed(1)}/10 (sınır: ${GRADE_ALERT_LIMIT})`,
-    count: stats.notAvg
-  });
+  /* ⭐ Not uyarısı */
+  if(stats.notAvg != null && stats.notAvg < GRADE_WARNING){
+    stats.warnings.push({ type:'not', level:'bad', msg:`Not ortalaması ${stats.notAvg.toFixed(1)}/10 (sınır: ${GRADE_WARNING})`, count: stats.notCount });
+  }
   return stats;
 }
 
@@ -811,6 +759,7 @@ function calcStats(records){
   return { kayit: records.length, degerlendirme: count, devam: dT? dV/dT*100 : null, arac: aT? aP/aT*100 : null, odev: oT? oP/oT*100 : null, katilim: kT? (kP/kT)/3*100 : null };
 }
 
+/* ⭐ Sınıf not istatistikleri */
 function getClassGradeStats(cls){
   const studs = studentsOf(cls);
   const studIds = new Set(studs.map(s=>s.id));
@@ -833,6 +782,7 @@ function getClassGradeStats(cls){
   });
 
   const subjects = [...subjectSet].sort((a,b)=>a.localeCompare(b,'tr'));
+
   const classSubjectAvgs = {};
   subjects.forEach(ders=>{
     const all = [];
@@ -851,59 +801,47 @@ function getClassGradeStats(cls){
     studentSubjectAvgs[s.id] = {};
     subjects.forEach(ders=>{
       const arr = (gradesBySubject[ders] && gradesBySubject[ders][s.id]) || [];
-      if(arr.length) studentSubjectAvgs[s.id][ders] = arr.reduce((a,b)=>a+b,0) / arr.length;
+      if(arr.length){
+        studentSubjectAvgs[s.id][ders] = arr.reduce((a,b)=>a+b,0) / arr.length;
+      }
     });
   });
 
-  /* ⭐ Ders bazlı ağırlıklı ortalama (not sayısına göre) */
-  const weightedAvgBySubject = {};
-  subjects.forEach(ders=>{
-    let sum = 0, totalCount = 0;
-    Object.values(gradesBySubject[ders] || {}).forEach(arr => { sum += arr.reduce((a,b)=>a+b,0); totalCount += arr.length; });
-    weightedAvgBySubject[ders] = { sum, count: totalCount, avg: totalCount ? sum/totalCount : null };
+  /* ⭐ Not dağılımı (histogram) */
+  const histogram = { '0-4.99': 0, '5-6.99': 0, '7-8.99': 0, '9-10': 0 };
+  allGrades.forEach(g=>{
+    if(g < 5) histogram['0-4.99']++;
+    else if(g < 7) histogram['5-6.99']++;
+    else if(g < 9) histogram['7-8.99']++;
+    else histogram['9-10']++;
   });
 
-  /* ⭐ Sınıf içi not dağılımı (histogram) */
-  const distribution = { '0-2': 0, '2-4': 0, '4-6': 0, '6-8': 0, '8-10': 0 };
-  allGrades.forEach(g => {
-    if(g < 2) distribution['0-2']++;
-    else if(g < 4) distribution['2-4']++;
-    else if(g < 6) distribution['4-6']++;
-    else if(g < 8) distribution['6-8']++;
-    else distribution['8-10']++;
-  });
-
-  return { subjects, classSubjectAvgs, generalAvg, studentSubjectAvgs, gradesBySubject, weightedAvgBySubject, distribution };
+  return { subjects, classSubjectAvgs, generalAvg, studentSubjectAvgs, gradesBySubject, histogram, allGrades };
 }
 
-/* ⭐ Öğrenci başına ağırlıklı ortalama (ders başına ağırlık = o dersteki not sayısı) */
-function getStudentWeightedAvg(studentId){
-  const st = getStudentStats(studentId);
+/* ⭐ Ağırlıklı ortalama (ders saati varsa) */
+function calcWeightedAvg(records, settings){
+  /* Her dersin haftalık saati: kayıt tarihindeki aynı dersin kaç kez geçtiği */
+  const hoursBySubject = {};
+  records.forEach(r=>{
+    const ders = r.ders || 'DİĞER';
+    if(!hoursBySubject[ders]) hoursBySubject[ders] = 0;
+    Object.values(r.entries||{}).forEach(e=>{
+      if(e && e.not != null && !isNaN(e.not)) hoursBySubject[ders]++;
+    });
+  });
   let weightedSum = 0, totalWeight = 0;
-  Object.entries(st.notBySubject || {}).forEach(([ders, v])=>{
-    const avg = v.count > 0 ? v.sum / v.count : 0;
-    weightedSum += avg * v.count;
-    totalWeight += v.count;
+  records.forEach(r=>{
+    const ders = r.ders || 'DİĞER';
+    const weight = hoursBySubject[ders] || 1;
+    Object.values(r.entries||{}).forEach(e=>{
+      if(e && e.not != null && !isNaN(e.not)){
+        weightedSum += Number(e.not) * weight;
+        totalWeight += weight;
+      }
+    });
   });
   return totalWeight > 0 ? weightedSum / totalWeight : null;
-}
-
-/* ⭐ Dönem bazlı istatistik (öğrenci için) */
-function getStudentTermStats(studentId, term, year){
-  const filtered = visibleRecords().filter(r=>{
-    if(!r.tarih) return false;
-    const t = getTermFromDate(r.tarih, DB.settings);
-    return t.term === term && t.year === year;
-  });
-  let notSum = 0, notCount = 0;
-  filtered.forEach(r=>{
-    const e = (r.entries||{})[studentId];
-    if(e && e.not != null && !isNaN(e.not)){
-      notSum += Number(e.not);
-      notCount++;
-    }
-  });
-  return { notAvg: notCount > 0 ? notSum/notCount : null, notCount };
 }
 
 /* =====================================================================
@@ -1025,7 +963,7 @@ function renderSchedule(){
         <div class="s-item"><span>📅 Tarih:</span> <b>${fmtDate(weekStart)} – ${fmtDate(dateToStr(addDays(weekStartDate, 4)))}</b></div>
       </div>` : `
       <div class="holiday-banner">
-        🎉 <b>${holidayInfo.name}</b> — Bu hafta tatil (${fmtDate(holidayInfo.start)} – ${fmtDate(holidayInfo.end)}).
+        🎉 <b>${holidayInfo.name}</b> — Bu hafta tatil (${fmtDate(holidayInfo.start)} – ${fmtDate(holidayInfo.end)}). Ders girişi yapmanıza gerek yok.
       </div>`}
       <div class="row">
         <button class="btn primary" id="schImport">📥 Excel'den Yükle</button>
@@ -1257,8 +1195,10 @@ function printSchedule(teacher, week){
       <div style="font-size:12px;color:var(--muted);margin-top:4px">
         DERS PROGRAMI — ${esc(teacher)} — ${week}. Hafta<br>
         ${fmtDate(weekStart)} – ${fmtDate(dateToStr(addDays(weekStartDate, 4)))}
+        ${holidayInfo ? ' — ' + holidayInfo.name : ''}
       </div>
     </div>
+    ${holidayInfo ? `<div style="background:#ede9fe;border-left:4px solid #7c3aed;padding:10px 14px;border-radius:8px;margin-bottom:14px;color:#7c3aed;font-weight:600">🎉 ${holidayInfo.name} — Bu hafta tatil</div>` : ''}
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <thead>
         <tr>
@@ -1279,7 +1219,7 @@ function openScheduleImport(teacher){
     </div>
     <p class="hint" style="margin-bottom:12px">
       Excel dosyanız şu sütunları içermelidir:<br>
-      <b>A: Gün</b>, <b>B: Saat</b>, <b>C: Ders</b>, <b>D: Sınıf</b>, <b>E: Derslik</b> (isteğe bağlı)
+      <b>A: Gün</b> (Pazartesi, Salı...), <b>B: Saat</b> (1, 2, 3...), <b>C: Ders</b> (Matematik...), <b>D: Sınıf</b> (10-A...), <b>E: Derslik</b> (isteğe bağlı)
     </p>
     <label class="fld">📁 DOSYA SEÇ (.xlsx, .csv)
       <input type="file" id="schFile" accept=".xlsx,.xls,.csv" style="padding:12px;border:2px dashed var(--brand);border-radius:10px;cursor:pointer">
@@ -1355,11 +1295,6 @@ function renderDashboard(){
   const warnStudents = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
     .filter(x=>x.st.warnings.length>0);
 
-  /* ⭐ Not uyarısı veren öğrenciler */
-  const lowGradeStudents = DB.students.map(s=>({ s, st: getStudentStats(s.id) }))
-    .filter(x=>x.st.notAvg != null && x.st.notAvg < GRADE_ALERT_LIMIT)
-    .sort((a,b)=>a.st.notAvg - b.st.notAvg);
-
   const perStudent = {};
   records.forEach(r=>{
     for(const sid in (r.entries||{})){
@@ -1393,9 +1328,10 @@ function renderDashboard(){
       <b>📌 Bu Sayfa Ne Gösterir?</b>
       <ul>
         <li><b>Toplam Öğrenci / Öğretmen / Ders Kaydı:</b> Sistemdeki genel sayılar</li>
-        <li><b>Genel Devam:</b> (Var + 0,5 × Geç) / (Var + Geç + Yok) — izinliler hesaba katılmaz</li>
-        <li><b>Devamsızlık:</b> Aynı günde <b>2+ "Yok" = 1 Tam Gün</b>, <b>1 "Yok" = 0,5 Yarım Gün</b></li>
-        <li><b>⚠️ Uyarılar:</b> Devamsızlık &gt; ${ABSENCE_LIMIT} gün · Araç-gereç &gt; ${MATERIAL_LIMIT} kez · <b>⭐ Not ortalaması &lt; ${GRADE_ALERT_LIMIT}/10</b></li>
+        <li><b>Genel Devam:</b> (Var + 0,5 × Geç) / (Var + Geç + Yok) formülü — izinliler hesaba katılmaz</li>
+        <li><b>Devamsızlık Hesabı:</b> Aynı günde <b>2+ "Yok" = 1 Tam Gün</b>, <b>1 "Yok" = 0,5 Yarım Gün</b></li>
+        <li><b>⚠️ Uyarı:</b> Devamsızlık, araç-gereç, <b>not ortalaması</b> uyarıları</li>
+        <li><b>⭐ Ders Notu:</b> 0-10 arası puan, ortalamalar Sınıf Raporu ve Düzey Değerlendirmede</li>
         <li><b>📅 Ders Yılı:</b> ${fmtDate(DB.settings.yearStart)} – ${fmtDate(DB.settings.yearEnd)}</li>
       </ul>
     </div>
@@ -1409,29 +1345,20 @@ function renderDashboard(){
       <div class="stat" style="border-color:#f6c9c9;background:${warnStudents.length?'#fff8f8':'#fff'}"><div class="k" style="color:var(--bad)">⚠️ Uyarı</div><div class="v" style="color:var(--bad)">${warnStudents.length}</div><div class="s">öğrenci</div></div>
     </div>
 
-    ${lowGradeStudents.length ? `
-    <div class="grade-warn-banner">
-      📉 <b>${lowGradeStudents.length} öğrencinin not ortalaması ${GRADE_ALERT_LIMIT}/10 sınırının altında!</b>
-      <div style="margin-top:8px;font-weight:500">
-        ${lowGradeStudents.slice(0,10).map(x=>`<span class="pill bad" style="margin-right:4px;cursor:pointer" onclick="openStudentStats('${x.s.id}')">${esc(fullName(x.s))} — ${x.st.notAvg.toFixed(1)}/10</span>`).join('')}
-        ${lowGradeStudents.length > 10 ? `<span class="hint" style="color:#78350f">+${lowGradeStudents.length-10} daha…</span>` : ''}
-      </div>
-    </div>` : ''}
-
     ${warnStudents.length ? `
     <div class="card" style="border-color:#f6c9c9">
       <h3 style="color:var(--bad)">⚠️ Uyarı Veren Öğrenciler</h3>
-      <p class="hint">Devamsızlık sınırı: ${ABSENCE_LIMIT} gün | Araç-gereç: ${MATERIAL_LIMIT} kez | Not ortalaması: ${GRADE_ALERT_LIMIT}/10</p>
+      <p class="hint">Devamsızlık sınırı: ${ABSENCE_LIMIT} gün | Araç-gereç: ${MATERIAL_LIMIT} kez | Not: ${GRADE_WARNING}/10</p>
       <div class="tbl-wrap" style="margin-top:10px">
         <table class="tbl">
-          <thead><tr><th>ADI SOYADI</th><th>SINIF</th><th>TAM/YARIM GÜN</th><th>ARAÇ-GEREÇ YOK</th><th>⭐ NOT ORT.</th><th>UYARILAR</th></tr></thead>
+          <thead><tr><th>ADI SOYADI</th><th>SINIF</th><th>DEVAMSIZLIK</th><th>AR-G YOK</th><th>NOT ORT.</th><th>UYARILAR</th></tr></thead>
           <tbody>${warnStudents.map(({s,st})=>`
             <tr class="clickable" data-warn="${s.id}">
               <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
               <td><span class="pill brand">${esc(s.sinif)}</span></td>
-              <td>${st.absenceDays > ABSENCE_LIMIT ? `<span class="pill bad">${st.absenceDays} gün</span>` : `<span class="pill grey">${st.absenceDays} gün</span>`}</td>
+              <td>${st.absenceDays > ABSENCE_LIMIT ? `<span class="pill bad">${st.absenceDays} gün</span>` : `<span class="pill grey">${st.absenceDays}</span>`}</td>
               <td>${st.aracYokCount > MATERIAL_LIMIT ? `<span class="pill bad">${st.aracYokCount}</span>` : `<span class="pill grey">${st.aracYokCount}</span>`}</td>
-              <td>${st.notAvg != null && st.notAvg < GRADE_ALERT_LIMIT ? `<span class="pill bad">${st.notAvg.toFixed(1)}/10</span>` : (st.notAvg != null ? `<span class="pill ok">${st.notAvg.toFixed(1)}/10</span>` : '—')}</td>
+              <td>${st.notAvg != null ? `<span class="pill ${st.notAvg < GRADE_WARNING ? 'bad' : 'ok'}">${st.notAvg.toFixed(1)}/10</span>` : '<span class="hint">—</span>'}</td>
               <td>${st.warnings.map(w=>`<span class="pill bad" style="margin-right:4px">${esc(w.msg)}</span>`).join('')}</td>
             </tr>`).join('')}</tbody>
         </table>
@@ -1442,15 +1369,12 @@ function renderDashboard(){
       <h3>🏫 Sınıf Bazında Durum</h3>
       <div class="tbl-wrap" style="margin-top:10px">
         <table class="tbl">
-          <thead><tr><th>Sınıf</th><th>Öğrenci</th><th>Kayıt</th><th style="width:150px">Devam</th><th style="width:150px">Ödev</th><th>⭐ Not Ort.</th></tr></thead>
-          <tbody>${classRows.length ? classRows.map(({c,st,n})=>{
-            const gradeStats = getClassGradeStats(c);
-            return `<tr>
+          <thead><tr><th>Sınıf</th><th>Öğrenci</th><th>Kayıt</th><th style="width:170px">Devam</th><th style="width:170px">Araç-Gereç</th><th style="width:170px">Ödev</th><th style="width:170px">Katılım</th></tr></thead>
+          <tbody>${classRows.length ? classRows.map(({c,st,n})=>`
+            <tr>
               <td><b>${esc(c)}</b></td><td>${n}</td><td>${st.kayit}</td>
-              <td>${barCell(st.devam)}</td><td>${barCell(st.odev)}</td>
-              <td style="text-align:center;color:${gradeTone(gradeStats.generalAvg)};font-weight:800">${gradeStats.generalAvg != null ? gradeStats.generalAvg.toFixed(2)+'/10' : '—'}</td>
-            </tr>`;
-          }).join('') : `<tr><td colspan="6" class="empty">Kayıt yok.</td></tr>`}</tbody>
+              <td>${barCell(st.devam)}</td><td>${barCell(st.arac)}</td><td>${barCell(st.odev)}</td><td>${barCell(st.katilim)}</td>
+            </tr>`).join('') : `<tr><td colspan="7" class="empty">Kayıt yok.</td></tr>`}</tbody>
         </table>
       </div>
     </div>
@@ -1592,7 +1516,7 @@ function renderForm(){
       if(!list.length){ alert('Bu sınıfta öğrenci yok.'); return; }
       const fieldLabel = { devam:'Devam', arac:'Araç-Gereç', odev:'Ödev', katilim:'Katılım' }[field];
       const valueLabel = LABEL[field][value];
-      if(!confirm(`Tüm öğrenciler için "${fieldLabel}" sütununu "${valueLabel}" olarak işaretlemek istiyor musunuz?`)) return;
+      if(!confirm(`Tüm öğrenciler için "${fieldLabel}" sütununu "${valueLabel}" olarak işaretlemek istiyor musunuz? (${list.length} öğrenci)`)) return;
       list.forEach(s=>{ FS.entries[s.id] = Object.assign({}, FS.entries[s.id], {[field]: value}); });
       renderBody(); updateInfo();
     };
@@ -1736,7 +1660,7 @@ function showDuplicateWarning(dup, returnToSchedule){
 }
 
 /* =====================================================================
-   8) ARŞİV — ⭐ YENİ: Excel'den not içe aktarma
+   8) ARŞİV — Güncelleme özelliği korundu
    ===================================================================== */
 let archiveFilter = { cls:'', teacher:'', from:'', to:'', q:'' };
 function renderArchive(){
@@ -1753,7 +1677,7 @@ function renderArchive(){
   app.innerHTML = `
     <div class="card">
       <h3>🗂️ Kayıt Arşivi</h3>
-      <p class="hint">${isAdmin(CURRENT_USER) ? 'Tüm öğretmenlerin kayıtları.' : 'Sadece kendi kayıtlarınız.'}</p>
+      <p class="hint">${isAdmin(CURRENT_USER) ? 'Tüm öğretmenlerin kayıtları. Öğretmen adına tıklayarak o öğretmenin tüm kayıtlarını görebilirsiniz.' : 'Sadece kendi kayıtlarınız.'}</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF <select id="aCls"><option value="">Tümü</option>${clsList.map(c=>`<option ${archiveFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
         <label class="fld">ÖĞRETMEN <input id="aTeacher" value="${esc(archiveFilter.teacher)}" placeholder="Ara…"></label>
@@ -1764,7 +1688,6 @@ function renderArchive(){
       <div class="row">
         <button class="btn" id="aClear">Filtreleri Temizle</button>
         <button class="btn ok" id="aCsv">⬇️ CSV (Excel)</button>
-        <button class="btn" id="aGradeImport" style="background:#ede9fe;border-color:var(--purple);color:var(--purple)">📊 Excel'den Not İçe Aktar</button>
         <span class="hint" style="margin-left:auto">${list.length} kayıt</span>
       </div>
     </div>
@@ -1801,7 +1724,6 @@ function renderArchive(){
   document.getElementById('aQ').oninput = e=>{ archiveFilter.q=e.target.value; renderArchive(); };
   document.getElementById('aClear').onclick = ()=>{ archiveFilter={cls:'',teacher:'',from:'',to:'',q:''}; renderArchive(); };
   document.getElementById('aCsv').onclick = ()=>exportCsv(list);
-  document.getElementById('aGradeImport').onclick = ()=>openGradeImport();
   app.querySelectorAll('[data-teacher-link]').forEach(a=>a.onclick = (e)=>{ e.preventDefault(); const name = a.dataset.teacherLink; if(name) openTeacherRecords(name); });
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openRecord(b.dataset.open));
   app.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
@@ -1821,145 +1743,65 @@ function renderArchive(){
   });
 }
 
-/* ⭐ YENİ: Excel'den not içe aktarma */
-let gradeImportData = null;
-function openGradeImport(){
-  if(!isAdmin(CURRENT_USER)){ alert('Bu işlem sadece yönetici tarafından yapılabilir.'); return; }
+function openTeacherRecords(teacherName){
+  const records = DB.records
+    .filter(r => userKey(r.teacher) === userKey(teacherName))
+    .sort((a,b) => (b.tarih||'').localeCompare(a.tarih||'') || (b.createdAt||0)-(a.createdAt||0));
+  const totalStudents = new Set();
+  const totalLessons = records.length;
+  let totalEntries = 0;
+  records.forEach(r=>{ Object.keys(r.entries||{}).forEach(sid=>{ totalStudents.add(sid); totalEntries++; }); });
+  const rows = records.map(r=>{
+    const st = calcStats([r]);
+    return `<tr>
+      <td>${fmtDate(r.tarih)}</td>
+      <td><span class="pill brand">${esc(r.cls)}</span></td>
+      <td>${esc(r.ders)}</td>
+      <td>${Object.keys(r.entries||{}).length}</td>
+      <td>${pct(st.devam)}</td>
+      <td>${pct(st.odev)}</td>
+      <td>${pct(st.katilim)}</td>
+      <td style="text-align:right"><button class="btn sm" data-trec="${r.id}">👁️ Görüntüle</button></td>
+    </tr>`;
+  }).join('');
   showModal(`
-    <div class="modal-head">
-      <h3>📊 Excel'den Not İçe Aktar</h3>
-      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
-    </div>
-    <p class="hint" style="margin-bottom:12px">
-      Excel dosyanız <b>şu formatta</b> olmalı (başlık satırı olabilir):<br>
-      <code style="display:block;background:#f5f8fe;padding:8px;border-radius:6px;margin-top:6px;font-size:11.5px">
-        Sınıf | Tarih | Ders | Öğrenci Adı Soyadı | Not (0-10) | [Öğretmen]<br>
-        10-A | 2026-10-15 | MATEMATİK | АБИБОВ РАВИЛЬ | 8.5 | ALİ ALTINTAŞ
-      </code>
-    </p>
-    <label class="fld">📁 DOSYA SEÇ (.xlsx, .xls, .csv)
-      <input type="file" id="gradeFile" accept=".xlsx,.xls,.csv" style="padding:12px;border:2px dashed var(--purple);border-radius:10px;cursor:pointer;background:#faf5ff">
-    </label>
-    <div class="row">
-      <button class="btn" onclick="closeModal()">İptal</button>
-    </div>
-    <div id="gradeImportPreview"></div>
-  `);
-  document.getElementById('gradeFile').onchange = e => {
-    const file = e.target.files[0]; if(!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try{
-        const data = new Uint8Array(ev.target.result);
-        const wb = XLSX.read(data, {type:'array'});
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-        if(!rows.length){ alert('Dosya boş.'); return; }
-        /* Başlık var mı? */
-        const first = rows[0].map(x => String(x).toLowerCase());
-        const hasHeader = first.some(x => x.includes('sınıf') || x.includes('tarih') || x.includes('ders') || x.includes('not'));
-        const dataRows = hasHeader ? rows.slice(1) : rows;
-        const imported = [];
-        const errors = [];
-        dataRows.forEach((r, idx) => {
-          const cls = normalizeClass(String(r[0]||'').trim());
-          const tarih = String(r[1]||'').trim();
-          const ders = String(r[2]||'').trim();
-          const ogrenci = String(r[3]||'').trim();
-          const notVal = parseFloat(String(r[4]||'').replace(',', '.'));
-          const ogretmen = String(r[5]||'').trim();
-          if(!cls || !tarih || !ders || !ogrenci || isNaN(notVal)){
-            errors.push({ row: idx+1, reason: 'Eksik alan veya geçersiz not' });
-            return;
-          }
-          imported.push({ cls, tarih, ders, ogrenci, not: notVal, ogretmen });
-        });
-        gradeImportData = { imported, errors };
-        renderGradeImportPreview();
-      }catch(err){ alert('Dosya okuma hatası: ' + err.message); }
-    };
-    reader.readAsArrayBuffer(file);
-  };
-}
-
-function renderGradeImportPreview(){
-  const el = document.getElementById('gradeImportPreview');
-  if(!el || !gradeImportData) return;
-  const { imported, errors } = gradeImportData;
-  /* Önizleme: her satırı bir kayıtla eşleştir */
-  const matched = imported.map(item => {
-    /* Sınıfta öğrenciyi bul */
-    const stu = DB.students.find(s => s.sinif === item.cls && normKey(fullName(s)) === normKey(item.ogrenci));
-    /* O gün/ders/sınıf/öğretmen için kayıt var mı? */
-    const rec = DB.records.find(r => r.cls === item.cls && r.tarih === item.tarih && normKey(r.ders) === normKey(item.ders) && (!item.ogretmen || normKey(r.teacher) === normKey(item.ogretmen)));
-    return { ...item, student: stu, record: rec };
-  });
-
-  el.innerHTML = `
-    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
-      <h3 style="font-size:14px;margin-bottom:10px">👁️ Önizleme</h3>
-      <div class="sub-stats">
-        <div class="sub-stat"><div class="k">Algılanan Satır</div><div class="v" style="color:var(--ok)">${imported.length}</div></div>
-        <div class="sub-stat"><div class="k">Hatalı Satır</div><div class="v" style="color:${errors.length?'var(--bad)':'var(--muted)'}">${errors.length}</div></div>
-        <div class="sub-stat"><div class="k">Eşleşen Kayıt</div><div class="v" style="color:var(--brand)">${matched.filter(m=>m.record && m.student).length}</div></div>
-        <div class="sub-stat"><div class="k">Eşleşmeyen</div><div class="v" style="color:${matched.filter(m=>!m.record || !m.student).length?'var(--warn)':'var(--muted)'}">${matched.filter(m=>!m.record || !m.student).length}</div></div>
+    <div class="modal-head no-print">
+      <h3>👨‍🏫 ${esc(teacherName)} — Kayıtları</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="printModal()">🖨️ Yazdır</button>
+        <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
       </div>
-      ${matched.length ? `
-      <div class="tbl-wrap" style="max-height:300px;overflow:auto;margin-top:10px">
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğretmen Kayıt Raporu</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(teacherName)} — ${fmtDate(todayStr())}</div>
+    </div>
+    <div class="sub-stats">
+      <div class="sub-stat"><div class="k">Toplam Ders Kaydı</div><div class="v">${totalLessons}</div></div>
+      <div class="sub-stat"><div class="k">Toplam Değerlendirme</div><div class="v">${totalEntries}</div></div>
+      <div class="sub-stat"><div class="k">Etkilediği Öğrenci</div><div class="v">${totalStudents.size}</div></div>
+    </div>
+    ${records.length ? `
+      <div class="tbl-wrap">
         <table class="tbl">
-          <thead><tr><th>Sınıf</th><th>Tarih</th><th>Ders</th><th>Öğrenci</th><th>Not</th><th>Durum</th></tr></thead>
-          <tbody>${matched.map((m, i)=>{
-            let status, cls;
-            if(!m.student){ status = '❌ Öğrenci bulunamadı'; cls = 'bad'; }
-            else if(!m.record){ status = '❌ Kayıt bulunamadı'; cls = 'bad'; }
-            else if(m.record.entries && m.record.entries[m.student.id] && m.record.entries[m.student.id].not != null){ status = '🔄 Güncellenecek (mevcut not: ' + m.record.entries[m.student.id].not + ')'; cls = 'warn'; }
-            else { status = '✅ Eklenecek'; cls = 'ok'; }
-            return `<tr>
-              <td>${esc(m.cls)}</td>
-              <td>${fmtDate(m.tarih)}</td>
-              <td>${esc(m.ders)}</td>
-              <td>${esc(m.ogrenci)}</td>
-              <td style="text-align:center;font-weight:700">${m.not}</td>
-              <td><span class="pill ${cls}">${status}</span></td>
-            </tr>`;
-          }).join('')}</tbody>
+          <thead><tr><th>Tarih</th><th>Sınıf</th><th>Ders</th><th>Öğrenci</th><th>Devam</th><th>Ödev</th><th>Katılım</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
         </table>
-      </div>` : ''}
-      ${errors.length ? `
-      <div style="margin-top:10px;background:var(--bad-soft);border-left:4px solid var(--bad);padding:10px 14px;border-radius:8px;font-size:12px">
-        <b style="color:var(--bad)">Hatalı satırlar (atlanacak):</b>
-        ${errors.map(e=>`<div style="color:var(--bad)">• Satır ${e.row}: ${esc(e.reason)}</div>`).join('')}
-      </div>` : ''}
-      <div class="row" style="margin-top:14px">
-        <button class="btn primary" id="btnApplyGradeImport">✅ Notları İçe Aktar (${matched.filter(m=>m.record && m.student).length} not)</button>
-        <button class="btn" onclick="closeModal()">İptal</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('btnApplyGradeImport').onclick = async () => {
-    const valid = matched.filter(m=>m.record && m.student);
-    if(!valid.length){ alert('İçe aktarılacak geçerli not yok.'); return; }
-    if(!confirm(`${valid.length} not içe aktarılacak. Devam edilsin mi?`)) return;
-    let count = 0;
-    const recordsToUpdate = new Set();
-    valid.forEach(m => {
-      if(!m.record.entries) m.record.entries = {};
-      if(!m.record.entries[m.student.id]) m.record.entries[m.student.id] = { devam:null, arac:null, odev:null, katilim:null, not:null, dusunce:'' };
-      m.record.entries[m.student.id].not = m.not;
-      m.record.updatedAt = Date.now();
-      recordsToUpdate.add(m.record);
-      count++;
-    });
-    for(const r of recordsToUpdate){ await sbUpsertRecord(r); }
-    closeModal();
-    alert(`✅ ${count} not başarıyla içe aktarıldı.`);
-    renderArchive();
-  };
+      </div>` : `<div class="empty">Bu öğretmenin henüz kaydı yok.</div>`}
+  `);
+  document.querySelectorAll('[data-trec]').forEach(b=>b.onclick = ()=>{ const id = b.dataset.trec; closeModal(); setTimeout(()=>openRecord(id), 100); });
 }
 
-/* =====================================================================
-   9) KAYIT DETAY / ÖĞRENCİ İSTATİSTİK
-   ===================================================================== */
+function editRecord(id){
+  const r = DB.records.find(x=>x.id===id);
+  if(!r) return;
+  FS = { editId: r.id, cls: r.cls, ders: r.ders, teacher: r.teacher || CURRENT_USER, tarih: r.tarih, entries: JSON.parse(JSON.stringify(r.entries||{})), fromSchedule: false };
+  currentView='form';
+  [...tabs.children].forEach(x=>x.classList.toggle('active', x.dataset.view==='form'));
+  renderForm();
+}
+
 function openRecord(id){
   const r = DB.records.find(x=>x.id===id);
   if(!r) return;
@@ -1991,97 +1833,50 @@ function openRecord(id){
   `);
 }
 
-/* ⭐ Not geçmişi grafiği (SVG) */
-function buildGradeChart(notHistory){
-  if(!notHistory || notHistory.length < 2) return '<div class="empty" style="padding:10px">Grafik için en az 2 not gerekli</div>';
-  const sorted = [...notHistory].sort((a,b)=> a.tarih.localeCompare(b.tarih));
-  const w = 600, h = 180, padL = 40, padR = 20, padT = 20, padB = 40;
-  const chartW = w - padL - padR;
-  const chartH = h - padT - padB;
-  const xStep = chartW / (sorted.length - 1);
-  const yMax = 10;
-  const points = sorted.map((item, i) => {
-    const x = padL + i * xStep;
-    const y = padT + chartH * (1 - item.not / yMax);
-    return { x, y, ...item };
-  });
-  /* Yatay grid çizgileri (her 2 birim) */
-  const gridLines = [0, 2, 4, 6, 8, 10].map(val => {
-    const y = padT + chartH * (1 - val / yMax);
-    return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="#e2e8f2" stroke-width="1" stroke-dasharray="3,3"/>
-      <text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#6b7789">${val}</text>`;
-  }).join('');
-  /* Çizgi ve noktalar */
-  const polyline = points.map(p=>`${p.x},${p.y}`).join(' ');
-  const circles = points.map(p=>{
-    const color = p.not >= 7 ? '#16a34a' : p.not >= 5 ? '#d97706' : '#dc2626';
-    return `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${color}" stroke="#fff" stroke-width="2"/>
-      <text x="${p.x}" y="${p.y-10}" text-anchor="middle" font-size="10" font-weight="700" fill="${color}">${p.not}</text>`;
-  }).join('');
-  /* X ekseni etiketleri (tarih) */
-  const xLabels = points.map(p => `<text x="${p.x}" y="${h-15}" text-anchor="middle" font-size="9" fill="#6b7789">${fmtDate(p.tarih).slice(0,5)}</text>`).join('');
-  return `<div class="chart-wrap">
-    <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
-      ${gridLines}
-      <polyline points="${polyline}" fill="none" stroke="#1f6feb" stroke-width="2"/>
-      ${circles}
-      ${xLabels}
-    </svg>
-  </div>`;
-}
-
 function openStudentStats(studentId){
   const s = DB.students.find(x=>x.id===studentId);
   if(!s) return;
   const st = getStudentStats(studentId);
-  const weightedAvg = getStudentWeightedAvg(studentId);
-
-  /* ⭐ Dönem bazlı karşılaştırma */
-  const year = `${DB.settings.yearStart.split('-')[0]}-${DB.settings.yearEnd.split('-')[0]}`;
-  const term1 = getStudentTermStats(studentId, 'I', year);
-  const term2 = getStudentTermStats(studentId, 'II', year);
-
   const warnHtml = st.warnings.length ? `
     <div class="warn-box"><div class="ttl">⚠️ UYARILAR</div>
       <ul class="warn-list">${st.warnings.map(w=>`<li>${esc(w.msg)}</li>`).join('')}</ul>
     </div>` : `<div style="background:var(--ok-soft);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;margin-top:10px;color:var(--ok);font-weight:600">✅ Uyarı yok.</div>`;
 
+  /* Ders bazlı not ortalaması */
   const subjectRows = Object.entries(st.notBySubject || {}).map(([ders, v])=>{
     const avg = v.count > 0 ? v.sum / v.count : null;
     return `<tr><td><b>${esc(ders)}</b></td><td style="text-align:center">${v.count}</td><td style="text-align:center;color:${gradeTone(avg)};font-weight:800">${avg!=null ? avg.toFixed(1)+' / 10' : '—'}</td></tr>`;
   }).join('');
+
+  /* ⭐ Not geçmişi grafiği */
+  const historyChart = st.gradeHistory.length ? (() => {
+    const sorted = [...st.gradeHistory].sort((a,b)=> (a.tarih||'').localeCompare(b.tarih||''));
+    return `<div class="grade-chart">${sorted.map(g=>{
+      const pctH = (g.not / 10) * 100;
+      const tone = g.not >= 9 ? 'var(--ok)' : g.not >= 7 ? 'var(--brand)' : g.not >= 5 ? 'var(--warn)' : 'var(--bad)';
+      return `<div class="grade-point" title="${fmtDate(g.tarih)} • ${esc(g.ders)} • ${g.not}/10">
+        <div class="gp-val" style="color:${tone}">${g.not}</div>
+        <div class="gp-fill" style="height:${pctH}%;background:${tone};width:100%"></div>
+        <div class="gp-date">${g.tarih ? g.tarih.split('-').slice(1).join('/') : ''}</div>
+        <div class="gp-ders">${esc(g.ders)}</div>
+      </div>`;
+    }).join('')}</div>`;
+  })() : '<div class="empty" style="padding:16px">Henüz not girilmemiş.</div>';
+
+  /* ⭐ Dönem bazlı not ortalaması */
+  const termGrades = st.termGrades || {};
+  const termRows = ['I','II','III','IV'].map(t=>{
+    const arr = termGrades[t] || [];
+    if(!arr.length) return '';
+    const avg = arr.reduce((a,b)=>a+b,0) / arr.length;
+    return `<div class="sub-stat"><div class="k">${t}. Dönem</div><div class="v" style="color:${gradeTone(avg)}">${avg.toFixed(1)}/10</div><div class="s">${arr.length} not</div></div>`;
+  }).filter(Boolean).join('');
 
   const historyRows = st.history.length ? st.history.sort((a,b)=>(b.r.tarih||'').localeCompare(a.r.tarih||'')).map(({r,e})=>{
     const cell = (f)=> e[f] ? `<span class="pill ${(OPT[f].find(o=>o[0]===e[f])||[])[2]||'grey'}">${LABEL[f][e[f]]||e[f]}</span>` : '—';
     const gradeCell = (e.not != null) ? `<span class="pill brand" style="font-weight:800">${e.not}/10</span>` : '—';
     return `<tr><td>${fmtDate(r.tarih)}</td><td><span class="pill brand">${esc(r.cls)}</span></td><td>${esc(r.ders)}</td><td>${esc(r.teacher||'—')}</td><td>${cell('devam')}</td><td>${cell('arac')}</td><td>${cell('odev')}</td><td>${cell('katilim')}</td><td>${gradeCell}</td><td>${esc(e.dusunce||'')}</td></tr>`;
   }).join('') : `<tr><td colspan="10" class="empty">Değerlendirme yok</td></tr>`;
-
-  /* ⭐ Dönem karşılaştırma */
-  const termCompare = (term1.notAvg != null || term2.notAvg != null) ? `
-    <div class="card" style="margin-top:10px;padding:14px">
-      <h3 style="font-size:13px">📅 Dönem Karşılaştırması</h3>
-      <div class="sub-stats">
-        <div class="sub-stat">
-          <div class="k">I. Dönem</div>
-          <div class="v" style="color:${gradeTone(term1.notAvg)}">${term1.notAvg != null ? term1.notAvg.toFixed(1)+'/10' : '—'}</div>
-          <div class="s">${term1.notCount} not</div>
-        </div>
-        <div class="sub-stat">
-          <div class="k">II. Dönem</div>
-          <div class="v" style="color:${gradeTone(term2.notAvg)}">${term2.notAvg != null ? term2.notAvg.toFixed(1)+'/10' : '—'}</div>
-          <div class="s">${term2.notCount} not</div>
-        </div>
-        ${(term1.notAvg != null && term2.notAvg != null) ? `
-        <div class="sub-stat">
-          <div class="k">Değişim</div>
-          <div class="v" style="color:${term2.notAvg > term1.notAvg ? 'var(--ok)' : term2.notAvg < term1.notAvg ? 'var(--bad)' : 'var(--muted)'}">
-            ${term2.notAvg > term1.notAvg ? '📈 +' : term2.notAvg < term1.notAvg ? '📉 ' : '➡️ '}${(term2.notAvg - term1.notAvg).toFixed(1)}
-          </div>
-          <div class="s">II - I</div>
-        </div>` : ''}
-      </div>
-    </div>` : '';
 
   showModal(`
     <div class="modal-head no-print">
@@ -2095,18 +1890,17 @@ function openStudentStats(studentId){
       <div class="sub-stat"><div class="k">Ödev</div><div class="v" style="color:${st.odevPct==null?'var(--muted)':barTone(st.odevPct)==='g'?'var(--ok)':barTone(st.odevPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.odevPct)}</div></div>
       <div class="sub-stat"><div class="k">Katılım</div><div class="v" style="color:${st.katilimPct==null?'var(--muted)':barTone(st.katilimPct)==='g'?'var(--ok)':barTone(st.katilimPct)==='o'?'var(--warn)':'var(--bad)'}">${pct(st.katilimPct)}</div></div>
       <div class="sub-stat"><div class="k">⭐ Not Ort.</div><div class="v" style="color:${gradeTone(st.notAvg)}">${st.notAvg!=null ? st.notAvg.toFixed(1)+'/10' : '—'}</div><div class="s">${st.notCount} not</div></div>
-      <div class="sub-stat"><div class="k">⚖️ Ağırlıklı</div><div class="v" style="color:${gradeTone(weightedAvg)}">${weightedAvg!=null ? weightedAvg.toFixed(1)+'/10' : '—'}</div><div class="s">ders ağırlıklı</div></div>
+      <div class="sub-stat"><div class="k">Kayıt</div><div class="v">${st.totalRecords}</div></div>
       <div class="sub-stat"><div class="k">Devamsızlık</div><div class="v" style="color:${st.absenceDays>ABSENCE_LIMIT?'var(--bad)':'var(--ink)'}">${st.absenceDays} gün</div><div class="s">(Ham: ${st.rawAbsenceLessons} ders)</div></div>
     </div>
-
-    ${st.notHistory.length >= 2 ? `
-    <div class="card" style="margin-top:10px;padding:14px">
-      <h3 style="font-size:13px">📈 Not Geçmişi Grafiği</h3>
-      ${buildGradeChart(st.notHistory)}
+    ${termRows ? `<div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">📅 Dönem Bazlı Not Ortalaması</h3>
+      <div class="sub-stats">${termRows}</div>
     </div>` : ''}
-
-    ${termCompare}
-
+    ${st.gradeHistory.length ? `<div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">📈 Not Geçmişi Grafiği</h3>
+      ${historyChart}
+    </div>` : ''}
     ${subjectRows ? `
     <div class="card" style="margin-top:10px;padding:14px">
       <h3 style="font-size:13px">📚 Ders Bazlı Not Ortalaması</h3>
@@ -2117,7 +1911,6 @@ function openStudentStats(studentId){
         </table>
       </div>
     </div>` : ''}
-
     <div class="card" style="margin-top:10px;padding:14px">
       <h3 style="font-size:13px">📊 Detaylı Dağılım</h3>
       <div class="tbl-wrap" style="margin-top:8px">
@@ -2146,9 +1939,6 @@ function optDist(field, counts){
   return OPT[field].map(([v,label,tone])=>{ const n = counts[v]||0; if(!n) return ''; return `<span class="pill ${tone}" style="margin-right:5px">${label}: ${n}</span>`; }).filter(Boolean).join('');
 }
 
-/* =====================================================================
-   10) ÖĞRENCİLER
-   ===================================================================== */
 let studentFilter = { cls:'', q:'' };
 function renderStudents(){
   const clsList = classes();
@@ -2234,9 +2024,6 @@ function renderStudents(){
   });
 }
 
-/* =====================================================================
-   11) ÖĞRETMENLER
-   ===================================================================== */
 function renderTeachers(){
   const list = [...DB.teachers].sort((a,b)=>{
     if(a.role === ROLE_ADMIN && b.role !== ROLE_ADMIN) return -1;
@@ -2377,7 +2164,7 @@ function renderCourses(){
 }
 
 /* =====================================================================
-   12) RAPORLAR
+   9) RAPORLAR — Yeni özellikler entegre
    ===================================================================== */
 let reportFilter = { cls: '' };
 function renderReports(){
@@ -2393,69 +2180,60 @@ function renderReports(){
   app.innerHTML = `
     <div class="card">
       <h3>📄 Raporlar</h3>
-      <p class="hint">Sınıf raporu artık <b>her ders için not ortalaması sütunu</b>, <b>not dağılım histogramı</b> ve <b>ağırlıklı ortalama</b> içerir.</p>
+      <p class="hint">Sınıf raporu artık <b>her ders için not ortalaması sütunu</b> içerir. Yeni: <b>Ders Sıralaması, Not Dağılımı, Ağırlıklı Ortalama, Dönem Karşılaştırma</b>.</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF SEÇİMİ <select id="rCls">${clsList.map(c=>`<option ${reportFilter.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
       </div>
       <div class="row">
         <button class="btn primary" id="rClassBtn">🖨️ Sınıf Raporu (Ders Notlu)</button>
-        <button class="btn danger" id="rWarnBtn">⚠️ Uyarı Raporu (${allWarn.length})</button>
         <button class="btn ok" id="rGradeBtn">⭐ Sadece Not Raporu</button>
+        <button class="btn" id="rHistBtn">📊 Not Dağılımı</button>
+        <button class="btn" id="rTermBtn">📅 Dönem Karşılaştırma</button>
+        <button class="btn danger" id="rWarnBtn">⚠️ Uyarı Raporu (${allWarn.length})</button>
       </div>
     </div>
 
     ${gradeStats && gradeStats.subjects.length ? `
     <div class="card">
       <h3>⭐ ${esc(selectedCls)} — Ders Bazlı Not Ortalaması</h3>
-      <p class="hint">Bu sınıfta ${gradeStats.subjects.length} dersten not girilmiş. Genel ortalama: <b style="color:${gradeTone(gradeStats.generalAvg)}">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2)+' / 10' : '—'}</b></p>
+      <p class="hint">Bu sınıfta ${gradeStats.subjects.length} dersten not girilmiş. Genel ortalama: <b style="color:${gradeTone(gradeStats.generalAvg)}">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2)+' / 10' : '—'}</b> • Ağırlıklı ortalama: <b style="color:${gradeTone(calcWeightedAvg(DB.records.filter(r=>r.cls===selectedCls), DB.settings))}">${calcWeightedAvg(DB.records.filter(r=>r.cls===selectedCls), DB.settings)?.toFixed(2) || '—'}</b></p>
       <div class="tbl-wrap" style="margin-top:10px">
         <table class="tbl">
-          <thead><tr><th>Ders</th><th>Not Sayısı</th><th>Ortalama (0-10)</th><th>Ağırlık</th><th>Değerlendirme</th></tr></thead>
+          <thead><tr><th>Ders</th><th>Not Sayısı</th><th>Ortalama (0-10)</th><th>Değerlendirme</th><th style="text-align:center">🏆 En Yüksek</th></tr></thead>
           <tbody>${gradeStats.subjects.map(ders=>{
             const avg = gradeStats.classSubjectAvgs[ders];
-            const w = gradeStats.weightedAvgBySubject[ders];
+            let totalNotes = 0;
+            let topStudent = null;
+            let topNot = -1;
+            Object.entries(gradeStats.gradesBySubject[ders] || {}).forEach(([sid, arr])=>{
+              totalNotes += arr.length;
+              const avgS = arr.reduce((a,b)=>a+b,0) / arr.length;
+              if(avgS > topNot){ topNot = avgS; topStudent = sid; }
+            });
+            const topName = topStudent ? (()=>{ const s = DB.students.find(x=>x.id===topStudent); return s ? fullName(s) : '—'; })() : '—';
             const label = avg==null ? '—' : avg>=9 ? 'Mükemmel' : avg>=7 ? 'İyi' : avg>=5 ? 'Orta' : avg>=3 ? 'Zayıf' : 'Çok Zayıf';
             return `<tr>
               <td><b>${esc(ders)}</b></td>
-              <td style="text-align:center">${w.count}</td>
+              <td style="text-align:center">${totalNotes}</td>
               <td style="text-align:center;color:${gradeTone(avg)};font-weight:800;font-size:15px">${avg!=null ? avg.toFixed(2) : '—'}</td>
-              <td style="text-align:center;color:var(--muted)">${w.count} not</td>
               <td><span class="pill ${avg==null?'grey':avg>=7?'ok':avg>=5?'warn':'bad'}">${label}</span></td>
+              <td style="text-align:center;font-size:12px">${topNot >= 0 ? `<b>${esc(topName)}</b><br><span class="pill ok">${topNot.toFixed(1)}</span>` : '—'}</td>
             </tr>`;
           }).join('')}</tbody>
         </table>
       </div>
-
-      ${gradeStats.distribution && Object.values(gradeStats.distribution).some(v=>v>0) ? `
-      <h3 style="margin-top:16px;font-size:13px">📊 Sınıf İçi Not Dağılımı</h3>
-      <div class="histogram">
-        ${['0-2','2-4','4-6','6-8','8-10'].map(range=>{
-          const count = gradeStats.distribution[range] || 0;
-          const maxCount = Math.max(...Object.values(gradeStats.distribution));
-          const height = maxCount > 0 ? (count / maxCount) * 140 : 0;
-          let tone = 'tone-bad';
-          if(range === '6-8') tone = 'tone-warn';
-          if(range === '8-10') tone = 'tone-ok';
-          return `<div class="hist-col">
-            <div class="hist-bar ${tone}" style="height:${Math.max(4,height)}px">${count > 0 ? count : ''}</div>
-            <div class="hist-label">${range}</div>
-          </div>`;
-        }).join('')}
-      </div>
-      <p class="hint" style="text-align:center">Not aralığı → Öğrenci sayısı</p>
-      ` : ''}
     </div>` : `<div class="card"><div class="empty">Bu sınıfta henüz ders notu girilmemiş.</div></div>`}
 
     <div class="card">
       <h3>⚠️ Uyarı Veren Öğrenciler</h3>
       ${allWarn.length ? `<div class="tbl-wrap" style="margin-top:10px">
-        <table class="tbl"><thead><tr><th>Sınıf</th><th>SNO</th><th>Adı Soyadı</th><th>Tam/Yarım Gün</th><th>Ar-G Yok</th><th>⭐ Not</th><th>Uyarılar</th></tr></thead>
+        <table class="tbl"><thead><tr><th>Sınıf</th><th>SNO</th><th>Adı Soyadı</th><th>Devamsızlık</th><th>Ar-G Yok</th><th>Not Ort.</th><th>Uyarılar</th></tr></thead>
           <tbody>${allWarn.map(({s,st})=>`
             <tr class="clickable" data-warn="${s.id}">
               <td><span class="pill brand">${esc(s.sinif)}</span></td><td class="num">${s.no}</td><td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
               <td>${st.absenceDays > ABSENCE_LIMIT ? `<span class="pill bad">${st.absenceDays}</span>` : st.absenceDays}</td>
               <td>${st.aracYokCount > MATERIAL_LIMIT ? `<span class="pill bad">${st.aracYokCount}</span>` : st.aracYokCount}</td>
-              <td>${st.notAvg != null && st.notAvg < GRADE_ALERT_LIMIT ? `<span class="pill bad">${st.notAvg.toFixed(1)}/10</span>` : (st.notAvg != null ? `<span class="pill ok">${st.notAvg.toFixed(1)}/10</span>` : '—')}</td>
+              <td>${st.notAvg != null ? `<span class="pill ${st.notAvg < GRADE_WARNING ? 'bad' : 'ok'}">${st.notAvg.toFixed(1)}</span>` : '—'}</td>
               <td>${st.warnings.map(w=>`<div style="font-size:12px;color:var(--bad)">• ${esc(w.msg)}</div>`).join('')}</td>
             </tr>`).join('')}</tbody>
         </table>
@@ -2465,12 +2243,13 @@ function renderReports(){
 
   document.getElementById('rCls').onchange = e=>{ reportFilter.cls=e.target.value; renderReports(); };
   document.getElementById('rClassBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewClassReport(reportFilter.cls); };
-  document.getElementById('rWarnBtn').onclick = previewWarnReport;
   document.getElementById('rGradeBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewGradeReport(reportFilter.cls); };
+  document.getElementById('rHistBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewGradeHistogram(reportFilter.cls); };
+  document.getElementById('rTermBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewTermComparison(reportFilter.cls); };
+  document.getElementById('rWarnBtn').onclick = previewWarnReport;
   app.querySelectorAll('[data-warn]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.warn));
 }
 
-/* ⭐ Sınıf Raporu — ders notu sütunları + ağırlıklı ortalama */
 function previewClassReport(cls){
   const students = studentsOf(cls);
   const gradeStats = getClassGradeStats(cls);
@@ -2485,7 +2264,6 @@ function previewClassReport(cls){
       if(v == null) return '<td style="text-align:center;color:var(--muted)">—</td>';
       return `<td style="text-align:center;color:${gradeTone(v)};font-weight:700">${v.toFixed(1)}</td>`;
     }).join('');
-    const weightedAvg = getStudentWeightedAvg(s.id);
     return `<tr>
       <td class="num">${s.no}</td>
       <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)} ${warn}</td>
@@ -2494,7 +2272,6 @@ function previewClassReport(cls){
       <td style="text-align:center;${st.absenceDays>ABSENCE_LIMIT?'color:var(--bad);font-weight:800':''}">${st.absenceDays}</td>
       ${subjectCells}
       <td style="text-align:center;font-weight:800;color:${gradeTone(st.notAvg)};background:#f8fafe">${st.notAvg!=null ? st.notAvg.toFixed(2) : '—'}</td>
-      <td style="text-align:center;font-weight:800;color:${gradeTone(weightedAvg)};background:#f0f9ff">${weightedAvg!=null ? weightedAvg.toFixed(2) : '—'}</td>
     </tr>`;
   }).join('');
 
@@ -2508,7 +2285,6 @@ function previewClassReport(cls){
       return `<td style="text-align:center;color:${gradeTone(avg)};font-weight:800">${avg!=null ? avg.toFixed(2) : '—'}</td>`;
     }).join('')}
     <td style="text-align:center;color:${gradeTone(gradeStats.generalAvg)};font-weight:800;background:#e8f0fe">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2) : '—'}</td>
-    <td style="text-align:center;color:${gradeTone(gradeStats.generalAvg)};font-weight:800;background:#dbeafe">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2) : '—'}</td>
   </tr>`;
 
   showModal(`
@@ -2526,30 +2302,24 @@ function previewClassReport(cls){
         <thead><tr>
           <th>SNO</th><th>ADI SOYADI</th><th>DEVAM</th><th>ÖDEV</th><th>DEVAMSIZLIK</th>
           ${subjects.map(d=>`<th style="text-align:center">${esc(d)}<br><span style="font-size:9px;color:var(--muted)">(0-10)</span></th>`).join('')}
-          <th style="text-align:center;background:#e8f0fe">⭐ ORT.</th>
-          <th style="text-align:center;background:#dbeafe">⚖️ AĞIRLIKLI</th>
+          <th style="text-align:center;background:#e8f0fe">⭐ GENEL ORT.</th>
         </tr></thead>
         <tbody>
-          ${rowsHtml || `<tr><td colspan="${5 + subjects.length + 2}" class="empty">Öğrenci yok</td></tr>`}
+          ${rowsHtml || `<tr><td colspan="${5 + subjects.length + 1}" class="empty">Öğrenci yok</td></tr>`}
           ${subjects.length ? classAvgRow : ''}
         </tbody>
       </table>
     </div>
     <div style="margin-top:14px;font-size:11px;color:var(--muted);text-align:center">
-      ⭐ Her dersten birden fazla not girildiyse o dersin ortalaması gösterilir.<br>
-      ⚖️ Ağırlıklı ortalama: ders başına not sayısı ağırlığıyla hesaplanır.
+      ⭐ Her dersten birden fazla not girildiyse o dersin ortalaması gösterilir. Genel ortalama tüm ders notlarının ortalamasıdır.
     </div>
   `);
 }
 
 function previewGradeReport(cls){
   const gradeStats = getClassGradeStats(cls);
-  if(!gradeStats.subjects.length){
-    alert('Bu sınıfta henüz ders notu girilmemiş.');
-    return;
-  }
+  if(!gradeStats.subjects.length){ alert('Bu sınıfta henüz ders notu girilmemiş.'); return; }
   const students = studentsOf(cls);
-
   const rowsHtml = students.map(s=>{
     const subCells = gradeStats.subjects.map(ders=>{
       const v = gradeStats.studentSubjectAvgs[s.id] && gradeStats.studentSubjectAvgs[s.id][ders];
@@ -2557,16 +2327,13 @@ function previewGradeReport(cls){
       return `<td style="text-align:center;color:${gradeTone(v)};font-weight:700">${v.toFixed(1)}</td>`;
     }).join('');
     const st = getStudentStats(s.id);
-    const w = getStudentWeightedAvg(s.id);
     return `<tr>
       <td class="num">${s.no}</td>
       <td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
       ${subCells}
       <td style="text-align:center;font-weight:800;color:${gradeTone(st.notAvg)};background:#f8fafe">${st.notAvg!=null ? st.notAvg.toFixed(2) : '—'}</td>
-      <td style="text-align:center;font-weight:800;color:${gradeTone(w)};background:#f0f9ff">${w!=null ? w.toFixed(2) : '—'}</td>
     </tr>`;
   }).join('');
-
   const classAvgRow = `<tr style="background:#f5f8fe;font-weight:800">
     <td colspan="2" style="text-align:right;padding-right:16px">📊 SINIF ORT.</td>
     ${gradeStats.subjects.map(ders=>{
@@ -2574,9 +2341,7 @@ function previewGradeReport(cls){
       return `<td style="text-align:center;color:${gradeTone(avg)}">${avg!=null ? avg.toFixed(2) : '—'}</td>`;
     }).join('')}
     <td style="text-align:center;color:${gradeTone(gradeStats.generalAvg)};background:#e8f0fe">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2) : '—'}</td>
-    <td style="text-align:center;color:${gradeTone(gradeStats.generalAvg)};background:#dbeafe">${gradeStats.generalAvg!=null ? gradeStats.generalAvg.toFixed(2) : '—'}</td>
   </tr>`;
-
   showModal(`
     <div class="modal-head no-print">
       <h3>⭐ ${esc(cls)} — Not Raporu</h3>
@@ -2593,13 +2358,161 @@ function previewGradeReport(cls){
           <th>SNO</th><th>ADI SOYADI</th>
           ${gradeStats.subjects.map(d=>`<th style="text-align:center">${esc(d)}</th>`).join('')}
           <th style="text-align:center;background:#e8f0fe">⭐ ORT.</th>
-          <th style="text-align:center;background:#dbeafe">⚖️ AĞIRLIKLI</th>
         </tr></thead>
-        <tbody>
-          ${rowsHtml}
-          ${classAvgRow}
-        </tbody>
+        <tbody>${rowsHtml}${classAvgRow}</tbody>
       </table>
+    </div>
+  `);
+}
+
+/* ⭐ Not dağılımı (histogram) raporu */
+function previewGradeHistogram(cls){
+  const gradeStats = getClassGradeStats(cls);
+  if(!gradeStats.allGrades.length){ alert('Bu sınıfta henüz ders notu girilmemiş.'); return; }
+  const hist = gradeStats.histogram;
+  const maxCount = Math.max(...Object.values(hist), 1);
+  const bars = [
+    { label: '0–4.99', key: '0-4.99', cls: 'bad' },
+    { label: '5–6.99', key: '5-6.99', cls: 'warn' },
+    { label: '7–8.99', key: '7-8.99', cls: '' },
+    { label: '9–10', key: '9-10', cls: 'ok' }
+  ].map(b=>{
+    const cnt = hist[b.key] || 0;
+    const pctH = maxCount > 0 ? (cnt / maxCount) * 100 : 0;
+    return `<div class="hist-bar">
+      <div class="hist-fill ${b.cls}" style="height:${Math.max(4, pctH)}%"><span class="cnt">${cnt}</span></div>
+      <div class="hist-label">${b.label}<small>${b.key === '0-4.99' ? 'Zayıf' : b.key === '5-6.99' ? 'Orta' : b.key === '7-8.99' ? 'İyi' : 'Mükemmel'}</small></div>
+    </div>`;
+  }).join('');
+
+  const totalNotes = gradeStats.allGrades.length;
+  const avgAll = gradeStats.generalAvg;
+  const weighted = calcWeightedAvg(DB.records.filter(r=>r.cls===cls), DB.settings);
+
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>📊 Not Dağılımı — ${esc(cls)}</h3>
+      <div style="display:flex;gap:8px"><button class="btn sm" onclick="printModal()">🖨️ Yazdır</button><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">NOT DAĞILIMI — ${esc(cls)} — ${fmtDate(todayStr())}</div>
+    </div>
+    <div class="sub-stats">
+      <div class="sub-stat"><div class="k">Toplam Not</div><div class="v">${totalNotes}</div></div>
+      <div class="sub-stat"><div class="k">Genel Ortalama</div><div class="v" style="color:${gradeTone(avgAll)}">${avgAll != null ? avgAll.toFixed(2)+'/10' : '—'}</div></div>
+      <div class="sub-stat"><div class="k">Ağırlıklı Ort.</div><div class="v" style="color:${gradeTone(weighted)}">${weighted != null ? weighted.toFixed(2)+'/10' : '—'}</div></div>
+      <div class="sub-stat"><div class="k">Not Aralığı</div><div class="v" style="font-size:14px">${gradeStats.allGrades.length ? Math.min(...gradeStats.allGrades).toFixed(1)+' – '+Math.max(...gradeStats.allGrades).toFixed(1) : '—'}</div></div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">📊 Not Aralığı Dağılımı</h3>
+      <div class="histogram">${bars}</div>
+      <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px">
+        Öğrenci sayısı değil, <b>not sayısı</b> dağılımı. Bir öğrenci aynı dersten birden fazla not aldıysa her not sayılır.
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px;padding:14px">
+      <h3 style="font-size:13px">📈 Ders Başına Dağılım</h3>
+      <div class="tbl-wrap" style="margin-top:8px">
+        <table class="tbl">
+          <thead><tr><th>Ders</th><th>Zayıf (0-4.99)</th><th>Orta (5-6.99)</th><th>İyi (7-8.99)</th><th>Mükemmel (9-10)</th><th>Ort.</th></tr></thead>
+          <tbody>${gradeStats.subjects.map(ders=>{
+            const arr = [];
+            Object.values(gradeStats.gradesBySubject[ders] || {}).forEach(a => a.forEach(n => arr.push(n)));
+            const h = { '0-4.99': 0, '5-6.99': 0, '7-8.99': 0, '9-10': 0 };
+            arr.forEach(g=>{
+              if(g < 5) h['0-4.99']++;
+              else if(g < 7) h['5-6.99']++;
+              else if(g < 9) h['7-8.99']++;
+              else h['9-10']++;
+            });
+            const avg = gradeStats.classSubjectAvgs[ders];
+            return `<tr>
+              <td><b>${esc(ders)}</b></td>
+              <td style="text-align:center;color:${h['0-4.99']>0?'var(--bad)':'var(--muted)'}">${h['0-4.99']}</td>
+              <td style="text-align:center;color:${h['5-6.99']>0?'var(--warn)':'var(--muted)'}">${h['5-6.99']}</td>
+              <td style="text-align:center;color:${h['7-8.99']>0?'var(--brand)':'var(--muted)'}">${h['7-8.99']}</td>
+              <td style="text-align:center;color:${h['9-10']>0?'var(--ok)':'var(--muted)'}">${h['9-10']}</td>
+              <td style="text-align:center;font-weight:800;color:${gradeTone(avg)}">${avg!=null ? avg.toFixed(2) : '—'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  `);
+}
+
+/* ⭐ Dönem karşılaştırma raporu */
+function previewTermComparison(cls){
+  const students = studentsOf(cls);
+  if(!students.length){ alert('Bu sınıfta öğrenci yok.'); return; }
+  /* Öğrenci başına dönem ortalamaları */
+  const studentTerms = students.map(s=>{
+    const st = getStudentStats(s.id);
+    const terms = {};
+    ['I','II','III','IV'].forEach(t=>{
+      const arr = st.termGrades[t] || [];
+      terms[t] = arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : null;
+    });
+    return { s, terms };
+  });
+
+  /* Dönem ortalamaları */
+  const termAvgs = {};
+  ['I','II','III','IV'].forEach(t=>{
+    const vals = studentTerms.map(x=>x.terms[t]).filter(v=>v != null);
+    termAvgs[t] = vals.length ? vals.reduce((a,b)=>a+b,0) / vals.length : null;
+  });
+
+  const hasAnyTerm = Object.values(termAvgs).some(v=>v != null);
+  if(!hasAnyTerm){ alert('Bu sınıfta hiçbir dönemde not girilmemiş.'); return; }
+
+  const rowsHtml = studentTerms.map(x=>{
+    const termCells = ['I','II','III','IV'].map(t=>{
+      const v = x.terms[t];
+      if(v == null) return '<td style="text-align:center;color:var(--muted)">—</td>';
+      return `<td style="text-align:center;color:${gradeTone(v)};font-weight:700">${v.toFixed(1)}</td>`;
+    }).join('');
+    return `<tr>
+      <td class="num">${x.s.no}</td>
+      <td class="name"><b>${esc(x.s.soyad)}</b> ${esc(x.s.ad)}</td>
+      ${termCells}
+    </tr>`;
+  }).join('');
+
+  const avgRow = `<tr style="background:#f5f8fe;font-weight:800">
+    <td colspan="2" style="text-align:right;padding-right:16px">📊 SINIF ORT.</td>
+    ${['I','II','III','IV'].map(t=>{
+      const v = termAvgs[t];
+      return `<td style="text-align:center;color:${gradeTone(v)}">${v!=null ? v.toFixed(2) : '—'}</td>`;
+    }).join('')}
+  </tr>`;
+
+  showModal(`
+    <div class="modal-head no-print">
+      <h3>📅 Dönem Karşılaştırma — ${esc(cls)}</h3>
+      <div style="display:flex;gap:8px"><button class="btn sm" onclick="printModal()">🖨️ Yazdır</button><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
+    </div>
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-weight:800;font-size:15px">ÖZEL TALGAR 1 NO'LU YATILI LİSESİ</div>
+      <div style="font-weight:600;font-size:13px">Öğrenci Takip Sistemi</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">DÖNEM KARŞILAŞTIRMA — ${esc(cls)} — ${fmtDate(todayStr())}</div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" style="font-size:12px">
+        <thead><tr>
+          <th>SNO</th><th>ADI SOYADI</th>
+          <th style="text-align:center">I. Dönem</th>
+          <th style="text-align:center">II. Dönem</th>
+          <th style="text-align:center">III. Dönem</th>
+          <th style="text-align:center">IV. Dönem</th>
+        </tr></thead>
+        <tbody>${rowsHtml}${avgRow}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;font-size:11px;color:var(--muted);text-align:center">
+      Dönemler ders yılı takvimine göre otomatik hesaplanır. (Yılın 1/4'ü = I. Dönem, 2/4 = II. Dönem, vs.)
     </div>
   `);
 }
@@ -2612,9 +2525,8 @@ function previewWarnReport(){
     <tr>
       <td><b>${esc(s.sinif)}</b></td><td class="num">${s.no}</td><td class="name"><b>${esc(s.soyad)}</b> ${esc(s.ad)}</td>
       <td style="text-align:center;${st.absenceDays>ABSENCE_LIMIT?'color:var(--bad);font-weight:800':''}">${st.absenceDays} gün</td>
-      <td style="text-align:center">${st.rawAbsenceLessons} ders</td>
       <td style="text-align:center;${st.aracYokCount>MATERIAL_LIMIT?'color:var(--bad);font-weight:800':''}">${st.aracYokCount} kez</td>
-      <td style="text-align:center;${st.notAvg != null && st.notAvg < GRADE_ALERT_LIMIT?'color:var(--bad);font-weight:800':''}">${st.notAvg != null ? st.notAvg.toFixed(1)+'/10' : '—'}</td>
+      <td style="text-align:center;${st.notAvg!=null&&st.notAvg<GRADE_WARNING?'color:var(--bad);font-weight:800':''}">${st.notAvg!=null ? st.notAvg.toFixed(1) : '—'}</td>
       <td style="font-size:11px;color:var(--bad)">${st.warnings.map(w=>'• '+esc(w.msg)).join('<br>')}</td>
     </tr>`).join('');
   showModal(`
@@ -2628,41 +2540,39 @@ function previewWarnReport(){
       <div style="font-size:12px;color:var(--muted);margin-top:4px">UYARI RAPORU — ${fmtDate(todayStr())}</div>
     </div>
     <table class="tbl">
-      <thead><tr><th>SINIF</th><th>SNO</th><th>ADI SOYADI</th><th>DEVAMSIZLIK</th><th>HAM DERS</th><th>AR-G YOK</th><th>⭐ NOT</th><th>UYARILAR</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="8" class="empty">Uyarı yok.</td></tr>'}</tbody>
+      <thead><tr><th>SINIF</th><th>SNO</th><th>ADI SOYADI</th><th>DEVAMSIZLIK</th><th>AR-G YOK</th><th>NOT ORT.</th><th>UYARILAR</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="7" class="empty">Uyarı yok.</td></tr>'}</tbody>
     </table>
   `);
 }
 
 /* =====================================================================
-   13) DÜZEY DEĞERLENDİRME
+   10) DÜZEY DEĞERLENDİRME
    ===================================================================== */
-let levelFilter = { level: '', subject: '' };
+let levelFilter = { level: '' };
 
 function renderLevel(){
   const clsList = classes();
   const levels = [...new Set(clsList.map(c=>getClassLevel(c)).filter(l=>l))].sort((a,b)=>parseInt(a)-parseInt(b));
-  if(!levelFilter.level && levels.length) levelFilter.level = levels[0];
 
+  if(!levelFilter.level && levels.length) levelFilter.level = levels[0];
   const currentLevel = levelFilter.level;
   const levelClasses = clsList.filter(c => getClassLevel(c) === currentLevel);
 
   const branchStats = levelClasses.map(cls=>{
     const studs = studentsOf(cls);
-    const gradeStats = getClassGradeStats(cls);
     const records = DB.records.filter(r=>r.cls===cls);
     const st = calcStats(records);
-
     const studentAvgs = studs.map(s=>{
       const st2 = getStudentStats(s.id);
-      const w = getStudentWeightedAvg(s.id);
-      return { s, notAvg: st2.notAvg, weightedAvg: w, devamPct: st2.devamPct, absenceDays: st2.absenceDays };
+      return { s, notAvg: st2.notAvg };
     }).filter(x => x.notAvg != null);
-
     const classNotAvg = studentAvgs.length ? studentAvgs.reduce((a,b)=>a+b.notAvg,0) / studentAvgs.length : null;
-    const classWeightedAvg = studentAvgs.length ? studentAvgs.reduce((a,b)=>a+(b.weightedAvg||0),0) / studentAvgs.filter(b=>b.weightedAvg!=null).length : null;
-
-    return { cls, studentCount: studs.length, recordCount: records.length, notAvg: classNotAvg, weightedAvg: classWeightedAvg, devamPct: st.devam, odevPct: st.odev, katilimPct: st.katilim, studentAvgs, gradeStats };
+    const weighted = calcWeightedAvg(records, DB.settings);
+    return {
+      cls, studentCount: studs.length, recordCount: records.length,
+      notAvg: classNotAvg, weighted, devamPct: st.devam, odevPct: st.odev, katilimPct: st.katilim, studentAvgs
+    };
   });
 
   const ranked = [...branchStats].sort((a,b)=>{
@@ -2672,16 +2582,12 @@ function renderLevel(){
     return b.notAvg - a.notAvg;
   });
 
-  /* ⭐ Ders bazlı sıralama */
-  const allSubjects = [...new Set(branchStats.flatMap(b => b.gradeStats.subjects))].sort((a,b)=>a.localeCompare(b,'tr'));
-
-  /* Tüm öğrencileri düzey içinde sırala */
   const allStudentsInLevel = [];
   levelClasses.forEach(cls=>{
     studentsOf(cls).forEach(s=>{
       const st = getStudentStats(s.id);
       if(st.notAvg != null){
-        allStudentsInLevel.push({ s, notAvg: st.notAvg, weightedAvg: getStudentWeightedAvg(s.id), cls, devamPct: st.devamPct, absenceDays: st.absenceDays });
+        allStudentsInLevel.push({ s, notAvg: st.notAvg, cls: cls, devamPct: st.devamPct, absenceDays: st.absenceDays });
       }
     });
   });
@@ -2692,7 +2598,7 @@ function renderLevel(){
   app.innerHTML = `
     <div class="card">
       <h3>🏆 Düzey Değerlendirme</h3>
-      <p class="hint">Aynı sınıf düzeyindeki (örneğin 7. sınıflar: 7-A, 7-B, 7-C) şubeleri karşılaştırır.</p>
+      <p class="hint">Aynı sınıf düzeyindeki (örneğin 7. sınıflar: 7-A, 7-B, 7-C) şubeleri karşılaştırır. <b>Not ortalaması, devam, ödev, katılım</b> açısından sıralama yapar.</p>
       <div class="grid" style="margin-top:12px">
         <label class="fld">SINIF DÜZEYİ SEÇ
           <select id="levelSelect">
@@ -2716,7 +2622,8 @@ function renderLevel(){
         <table class="tbl">
           <thead><tr>
             <th style="width:50px">Sıra</th><th>Şube</th><th>Öğrenci</th>
-            <th>⭐ Not Ort.</th><th>⚖️ Ağırlıklı</th><th>Devam</th><th>Ödev</th><th>Katılım</th><th>Kayıt</th>
+            <th>⭐ Not Ort.</th><th>Ağırlıklı Ort.</th>
+            <th>Devam</th><th>Ödev</th><th>Katılım</th><th>Kayıt</th>
           </tr></thead>
           <tbody>${ranked.map((b, i)=>{
             const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
@@ -2726,7 +2633,7 @@ function renderLevel(){
               <td><b>${esc(b.cls)}</b></td>
               <td style="text-align:center">${b.studentCount}</td>
               <td style="text-align:center;color:${gradeTone(b.notAvg)};font-weight:800;font-size:15px">${b.notAvg != null ? b.notAvg.toFixed(2) : '—'}</td>
-              <td style="text-align:center;color:${gradeTone(b.weightedAvg)};font-weight:700">${b.weightedAvg != null ? b.weightedAvg.toFixed(2) : '—'}</td>
+              <td style="text-align:center;color:${gradeTone(b.weighted)};font-weight:700">${b.weighted != null ? b.weighted.toFixed(2) : '—'}</td>
               <td style="text-align:center">${b.devamPct != null ? pct(b.devamPct) : '—'}</td>
               <td style="text-align:center">${b.odevPct != null ? pct(b.odevPct) : '—'}</td>
               <td style="text-align:center">${b.katilimPct != null ? pct(b.katilimPct) : '—'}</td>
@@ -2742,48 +2649,6 @@ function renderLevel(){
       </div>` : `<div class="empty">Bu düzeyde sınıf yok.</div>`}
     </div>
 
-    ${allSubjects.length ? `
-    <div class="card">
-      <h3>📚 Ders Bazlı Şube Sıralaması</h3>
-      <p class="hint">Her dersin kendi içinde şubeler arası sıralama</p>
-      <div class="grid" style="margin-top:12px">
-        <label class="fld">DERS SEÇ
-          <select id="subjectSelect">
-            <option value="">— Tümü —</option>
-            ${allSubjects.map(d=>`<option value="${esc(d)}" ${levelFilter.subject===d?'selected':''}>${esc(d)}</option>`).join('')}
-          </select>
-        </label>
-      </div>
-      <div class="tbl-wrap" style="margin-top:10px">
-        <table class="tbl">
-          <thead><tr>
-            <th style="width:50px">Sıra</th><th>Şube</th><th>Ders</th><th>⭐ Ort.</th><th>Not Sayısı</th>
-          </tr></thead>
-          <tbody>${(()=>{
-            const subjects = levelFilter.subject ? [levelFilter.subject] : allSubjects;
-            const rows = [];
-            subjects.forEach(ders => {
-              const branches = branchStats
-                .map(b => ({ cls: b.cls, avg: b.gradeStats.classSubjectAvgs[ders], count: b.gradeStats.weightedAvgBySubject[ders]?.count || 0 }))
-                .filter(x => x.avg != null)
-                .sort((a,b) => b.avg - a.avg);
-              branches.forEach((b, idx) => {
-                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx+1}.`;
-                rows.push(`<tr>
-                  <td style="text-align:center;font-weight:800">${medal}</td>
-                  <td><b>${esc(b.cls)}</b></td>
-                  <td>${esc(ders)}</td>
-                  <td style="text-align:center;color:${gradeTone(b.avg)};font-weight:800">${b.avg.toFixed(2)}</td>
-                  <td style="text-align:center">${b.count}</td>
-                </tr>`);
-              });
-            });
-            return rows.join('') || '<tr><td colspan="5" class="empty">Veri yok</td></tr>';
-          })()}</tbody>
-        </table>
-      </div>
-    </div>` : ''}
-
     <div class="card">
       <h3>🏅 Öğrenci Sıralaması — ${esc(currentLevel)}. Sınıflar</h3>
       <p class="hint">Tüm şubelerin öğrencileri not ortalamasına göre sıralanmıştır.</p>
@@ -2791,7 +2656,8 @@ function renderLevel(){
       <div class="tbl-wrap" style="margin-top:12px">
         <table class="tbl">
           <thead><tr>
-            <th style="width:50px">Sıra</th><th>Öğrenci</th><th>Şube</th><th>⭐ Not Ort.</th><th>⚖️ Ağırlıklı</th><th>Devam</th><th>Devamsızlık</th>
+            <th style="width:50px">Sıra</th><th>Öğrenci</th><th>Şube</th>
+            <th>⭐ Not Ort.</th><th>Devam</th><th>Devamsızlık</th>
           </tr></thead>
           <tbody>${allStudentsInLevel.map((x, i)=>{
             const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
@@ -2801,7 +2667,6 @@ function renderLevel(){
               <td class="name"><b>${esc(x.s.soyad)}</b> ${esc(x.s.ad)}</td>
               <td><span class="pill brand">${esc(x.cls)}</span></td>
               <td style="text-align:center;color:${gradeTone(x.notAvg)};font-weight:800">${x.notAvg.toFixed(2)}</td>
-              <td style="text-align:center;color:${gradeTone(x.weightedAvg)};font-weight:700">${x.weightedAvg != null ? x.weightedAvg.toFixed(2) : '—'}</td>
               <td style="text-align:center">${x.devamPct != null ? pct(x.devamPct) : '—'}</td>
               <td style="text-align:center">${x.absenceDays > ABSENCE_LIMIT ? `<span class="pill bad">${x.absenceDays} gün</span>` : x.absenceDays + ' gün'}</td>
             </tr>`;
@@ -2811,9 +2676,7 @@ function renderLevel(){
     </div>
   `;
 
-  document.getElementById('levelSelect').onchange = e => { levelFilter.level = e.target.value; levelFilter.subject = ''; renderLevel(); };
-  const subSel = document.getElementById('subjectSelect');
-  if(subSel) subSel.onchange = e => { levelFilter.subject = e.target.value; renderLevel(); };
+  document.getElementById('levelSelect').onchange = e => { levelFilter.level = e.target.value; renderLevel(); };
   document.getElementById('levelPrint').onclick = () => printLevelReport(currentLevel, ranked, levelAvg, allStudentsInLevel.length);
   document.getElementById('levelStudentPrint').onclick = () => printLevelStudentReport(currentLevel, allStudentsInLevel, levelAvg);
   app.querySelectorAll('[data-sopen]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.sopen));
@@ -2837,7 +2700,9 @@ function printLevelReport(level, ranked, levelAvg, totalStudents){
       <b>Düzey genel not ortalaması:</b> ${levelAvg != null ? levelAvg.toFixed(2)+' / 10' : '—'} (${totalStudents} öğrenci)
     </div>
     <table class="tbl">
-      <thead><tr><th>Sıra</th><th>Şube</th><th>Öğrenci</th><th>Not Ort.</th><th>Ağırlıklı</th><th>Devam</th><th>Ödev</th><th>Katılım</th></tr></thead>
+      <thead><tr>
+        <th>Sıra</th><th>Şube</th><th>Öğrenci</th><th>Not Ort.</th><th>Ağırlıklı</th><th>Devam</th><th>Ödev</th><th>Katılım</th><th>Kayıt</th>
+      </tr></thead>
       <tbody>${ranked.map((b,i)=>{
         const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
         return `<tr>
@@ -2845,10 +2710,11 @@ function printLevelReport(level, ranked, levelAvg, totalStudents){
           <td><b>${esc(b.cls)}</b></td>
           <td style="text-align:center">${b.studentCount}</td>
           <td style="text-align:center;font-weight:800;color:${gradeTone(b.notAvg)}">${b.notAvg != null ? b.notAvg.toFixed(2) : '—'}</td>
-          <td style="text-align:center;color:${gradeTone(b.weightedAvg)}">${b.weightedAvg != null ? b.weightedAvg.toFixed(2) : '—'}</td>
+          <td style="text-align:center">${b.weighted != null ? b.weighted.toFixed(2) : '—'}</td>
           <td style="text-align:center">${b.devamPct != null ? pct(b.devamPct) : '—'}</td>
           <td style="text-align:center">${b.odevPct != null ? pct(b.odevPct) : '—'}</td>
           <td style="text-align:center">${b.katilimPct != null ? pct(b.katilimPct) : '—'}</td>
+          <td style="text-align:center">${b.recordCount}</td>
         </tr>`;
       }).join('')}</tbody>
     </table>
@@ -2874,7 +2740,9 @@ function printLevelStudentReport(level, allStudents, levelAvg){
       <b>Düzey genel not ortalaması:</b> ${levelAvg != null ? levelAvg.toFixed(2)+' / 10' : '—'} (${allStudents.length} öğrenci)
     </div>
     <table class="tbl">
-      <thead><tr><th>Sıra</th><th>Öğrenci</th><th>Şube</th><th>Not Ort.</th><th>Ağırlıklı</th><th>Devam</th><th>Devamsızlık</th></tr></thead>
+      <thead><tr>
+        <th>Sıra</th><th>Öğrenci</th><th>Şube</th><th>Not Ort.</th><th>Devam</th><th>Devamsızlık</th>
+      </tr></thead>
       <tbody>${allStudents.map((x,i)=>{
         const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
         return `<tr>
@@ -2882,7 +2750,6 @@ function printLevelStudentReport(level, allStudents, levelAvg){
           <td class="name"><b>${esc(x.s.soyad)}</b> ${esc(x.s.ad)}</td>
           <td><span class="pill brand">${esc(x.cls)}</span></td>
           <td style="text-align:center;color:${gradeTone(x.notAvg)};font-weight:800">${x.notAvg.toFixed(2)}</td>
-          <td style="text-align:center;color:${gradeTone(x.weightedAvg)}">${x.weightedAvg != null ? x.weightedAvg.toFixed(2) : '—'}</td>
           <td style="text-align:center">${x.devamPct != null ? pct(x.devamPct) : '—'}</td>
           <td style="text-align:center">${x.absenceDays > ABSENCE_LIMIT ? `<span class="pill bad">${x.absenceDays} gün</span>` : x.absenceDays + ' gün'}</td>
         </tr>`;
@@ -2892,7 +2759,7 @@ function printLevelStudentReport(level, allStudents, levelAvg){
 }
 
 /* =====================================================================
-   14) DÖNEM SONU DEĞERLENDİRME
+   11) DÖNEM SONU DEĞERLENDİRME
    ===================================================================== */
 let AS = null;
 let AS_LOADED_ID = null;
@@ -2915,8 +2782,7 @@ function renderAssessment(){
   app.innerHTML = `
     <div class="card">
       <h3>📋 Dönem Sonu Değerlendirme Raporu</h3>
-      <p class="hint">Sınıf değerlendirme formu — elle giriş yapabilir, yazdırabilirsiniz.</p>
-
+      <p class="hint">Sınıf değerlendirme formu — elle giriş yapabilir, yazdırabilirsiniz. Değişiklikler <b>otomatik olarak</b> kaydedilir.</p>
       <div class="assess-actions">
         <select id="asExisting" style="min-width:260px">
           <option value="">➕ Yeni Değerlendirme Formu</option>
@@ -2931,10 +2797,8 @@ function renderAssessment(){
         ${AS_LOADED_ID ? '<button class="btn danger" id="asDelete">🗑️ Sil</button>' : ''}
         <button class="btn" id="asRefresh" title="Öğrenci listesini sınıftan yenile">🔄 Öğrencileri Yenile</button>
       </div>
-
       <div class="assess-sheet" id="assessSheet">
         <div class="as-title">SINIF DEĞERLENDİRME FORMU</div>
-
         <div class="as-header">
           <div class="hf"><span class="lbl">Ders / Subject:</span>
             <input id="asSubject" list="asCourses" value="${esc(AS.subject)}" placeholder="Ders adı…">
@@ -2966,11 +2830,11 @@ function renderAssessment(){
             <input id="asNumberStudents" type="number" value="${AS.numberStudents || 0}" min="0" style="width:90px">
           </div>
         </div>
-
         <table class="as-tbl">
           <thead>
             <tr>
-              <th style="width:32px">№</th><th>Öğrencinin Adı Soyadı</th>
+              <th style="width:32px">№</th>
+              <th>Öğrencinin Adı Soyadı</th>
               <th style="width:80px">Ders Saati<br>Toplamı</th>
               <th style="width:90px">Puan<br>(0–100)</th>
               <th style="width:70px">Sınav /<br>Geçti</th>
@@ -2980,11 +2844,10 @@ function renderAssessment(){
           </thead>
           <tbody id="asTbody"></tbody>
         </table>
-
         <div class="as-footnote">
-          <b>Not:</b> Puan 100 üzerinden verilir. Sayısal karşılık 2–5 arası olarak gösterilir.
+          <b>Not:</b> Puan 100 üzerinden verilir. Sayısal karşılık 2–5 arası olarak gösterilir.<br>
+          <b>Açıklama:</b> Puan 0–100 arası. Geçti/Sınav sütunu "Geçti" / "Kaldı" olarak işaretlenir.
         </div>
-
         <div class="as-signature">
           <div class="sig"><div class="sig-line"></div><div class="sig-lbl">Okul Müdürü</div></div>
           <div class="sig"><div class="sig-line"></div><div class="sig-lbl">Tarih: ${AS.date ? fmtDate(AS.date) : '—'}</div></div>
@@ -2992,7 +2855,6 @@ function renderAssessment(){
       </div>
     </div>
   `;
-
   document.getElementById('asSubject').oninput = e => { AS.subject = e.target.value; };
   document.getElementById('asCls').oninput = e => { AS.cls = normalizeClass(e.target.value); };
   document.getElementById('asYear').oninput = e => { AS.year = e.target.value; };
@@ -3000,9 +2862,7 @@ function renderAssessment(){
   document.getElementById('asDate').onchange = e => { AS.date = e.target.value; };
   document.getElementById('asTeacher').oninput = e => { AS.teacher = e.target.value; };
   document.getElementById('asNumberStudents').oninput = e => { AS.numberStudents = parseInt(e.target.value) || 0; };
-
   renderAssessmentRows();
-
   document.getElementById('asSave').onclick = async () => {
     if(!AS.cls || !AS.subject){
       if(!confirm('Sınıf veya ders adı boş. Yine de kaydedilsin mi?')) return;
@@ -3012,52 +2872,32 @@ function renderAssessment(){
       if(AS_LOADED_ID){
         const existing = DB.assessments.find(x=>x.id===AS_LOADED_ID);
         if(existing){
-          Object.assign(existing, {
-            teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
-            term: AS.term, year: AS.year, date: AS.date,
-            numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)),
-            updatedAt: Date.now()
-          });
+          Object.assign(existing, { teacher: AS.teacher, cls: AS.cls, subject: AS.subject, term: AS.term, year: AS.year, date: AS.date, numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)), updatedAt: Date.now() });
           await sbUpsertAssessment(existing);
           alert('✅ Değerlendirme güncellendi.');
-        } else {
-          AS_LOADED_ID = null;
-        }
+        } else { AS_LOADED_ID = null; }
       }
       if(!AS_LOADED_ID){
-        const newA = {
-          id: uid(), teacher: AS.teacher, cls: AS.cls, subject: AS.subject,
-          term: AS.term, year: AS.year, date: AS.date,
-          numberStudents: AS.numberStudents,
-          rows: JSON.parse(JSON.stringify(AS.rows)),
-          createdAt: Date.now(), updatedAt: Date.now()
-        };
+        const newA = { id: uid(), teacher: AS.teacher, cls: AS.cls, subject: AS.subject, term: AS.term, year: AS.year, date: AS.date, numberStudents: AS.numberStudents, rows: JSON.parse(JSON.stringify(AS.rows)), createdAt: Date.now(), updatedAt: Date.now() };
         DB.assessments.push(newA);
         AS_LOADED_ID = newA.id;
         AS.id = newA.id;
         await sbUpsertAssessment(newA);
         alert('✅ Değerlendirme kaydedildi.');
       }
-    }catch(e){
-      console.error('Kayıt hatası:', e);
-      alert('❌ Kaydedilemedi!\n\nHata: ' + (e.message || e));
-      return;
-    }
+    }catch(e){ console.error('Kayıt hatası:', e); alert('❌ Kaydedilemedi!\n\nHata: ' + (e.message || e)); return; }
     renderAssessment();
   };
-
   document.getElementById('asPrint').onclick = () => printAssessment();
   document.getElementById('asNew').onclick = () => {
-    if(confirm('Yeni form başlatılsın mı?')) { AS = newAssessmentState(); AS_LOADED_ID = null; renderAssessment(); }
+    if(confirm('Yeni form başlatılsın mı? (Kaydedilmemiş değişiklikler kaybolur)')) { AS = newAssessmentState(); AS_LOADED_ID = null; renderAssessment(); }
   };
   if(AS_LOADED_ID){
     document.getElementById('asDelete').onclick = async () => {
       if(!confirm('Bu değerlendirme silinsin mi?')) return;
       await sbDeleteAssessment(AS_LOADED_ID);
       DB.assessments = DB.assessments.filter(x=>x.id!==AS_LOADED_ID);
-      AS = newAssessmentState();
-      AS_LOADED_ID = null;
-      renderAssessment();
+      AS = newAssessmentState(); AS_LOADED_ID = null; renderAssessment();
     };
   }
   document.getElementById('asRefresh').onclick = () => { AS.rows = []; syncAssessmentRows(); renderAssessment(); };
@@ -3066,12 +2906,7 @@ function renderAssessment(){
     if(!id){ AS = newAssessmentState(); AS_LOADED_ID = null; renderAssessment(); return; }
     const a = DB.assessments.find(x=>x.id===id);
     if(!a) return;
-    AS = {
-      id: a.id, teacher: a.teacher||'', cls: a.cls||'', subject: a.subject||'',
-      term: a.term||'I', year: a.year||'', date: a.date||'',
-      numberStudents: a.numberStudents||0,
-      rows: JSON.parse(JSON.stringify(a.rows||[]))
-    };
+    AS = { id: a.id, teacher: a.teacher||'', cls: a.cls||'', subject: a.subject||'', term: a.term||'I', year: a.year||'', date: a.date||'', numberStudents: a.numberStudents||0, rows: JSON.parse(JSON.stringify(a.rows||[])) };
     AS_LOADED_ID = a.id;
     renderAssessment();
   };
@@ -3086,8 +2921,8 @@ function syncAssessmentRows(){
   list.forEach((s, idx) => {
     const name = fullName(s);
     const key = name.toLowerCase();
-    if(existingByName.has(key)) newRows.push(existingByName.get(key));
-    else newRows.push({ no: idx + 1, name, hours: '', grade: '', pass: '', equiv: '', note: '' });
+    if(existingByName.has(key)){ newRows.push(existingByName.get(key)); }
+    else { newRows.push({ no: idx + 1, name, hours: '', grade: '', pass: '', equiv: '', note: '' }); }
   });
   AS.rows = newRows;
   AS.numberStudents = list.length;
@@ -3097,7 +2932,7 @@ function renderAssessmentRows(){
   const tbody = document.getElementById('asTbody');
   if(!tbody) return;
   if(!AS.rows.length){
-    tbody.innerHTML = `<tr><td colspan="7" class="empty" style="padding:20px;font-style:italic">Bu sınıfta öğrenci yok veya sınıf seçilmedi.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="empty" style="padding:20px;font-style:italic">Bu sınıfta öğrenci yok veya sınıf seçilmedi. Yukarıdaki "Sınıf" alanını doldurup "🔄 Öğrencileri Yenile"ye basın.</td></tr>`;
     return;
   }
   tbody.innerHTML = AS.rows.map((r, i) => `
@@ -3111,7 +2946,6 @@ function renderAssessmentRows(){
       <td><input data-as-i="${i}" data-as-field="note" value="${esc(r.note||'')}" placeholder="Not…"></td>
     </tr>
   `).join('');
-
   tbody.querySelectorAll('input[data-as-i]').forEach(inp => {
     const i = parseInt(inp.dataset.asI);
     const field = inp.dataset.asField;
@@ -3150,7 +2984,7 @@ function printAssessment(){
     span.textContent = val || '—';
     span.style.fontWeight = '600';
     span.style.fontSize = '12px';
-    if(el.tagName === 'INPUT' && el.type === 'date') span.textContent = val ? fmtDate(val) : '—';
+    if(el.tagName === 'INPUT' && el.type === 'date'){ span.textContent = val ? fmtDate(val) : '—'; }
     el.parentNode.replaceChild(span, el);
   });
   showModal(`
@@ -3170,7 +3004,78 @@ function printAssessment(){
 }
 
 /* =====================================================================
-   15) AYARLAR
+   12) ⭐ YENİ: EXCEL'DEN TOPLU NOT İÇE AKTARMA
+   ===================================================================== */
+function openGradeImport(cls){
+  if(!isAdmin(CURRENT_USER)){ alert('Sadece yönetici toplu not yükleyebilir.'); return; }
+  if(!cls){ alert('Önce sınıf seçin.'); return; }
+  const studs = studentsOf(cls);
+  showModal(`
+    <div class="modal-head">
+      <h3>📥 Excel'den Toplu Not Yükle — ${esc(cls)}</h3>
+      <button class="btn sm" onclick="closeModal()">✖ Kapat</button>
+    </div>
+    <p class="hint" style="margin-bottom:12px">
+      Excel/CSV dosyanız şu sütunları içermelidir:<br>
+      <b>A: Öğrenci Adı Soyadı</b>, <b>B: Ders Adı</b>, <b>C: Tarih (YYYY-MM-DD)</b>, <b>D: Not (0-10)</b>, <b>E: Öğretmen (isteğe bağlı)</b>
+    </p>
+    <label class="fld">📁 DOSYA SEÇ (.xlsx, .csv)
+      <input type="file" id="gradeFile" accept=".xlsx,.xls,.csv" style="padding:12px;border:2px dashed var(--brand);border-radius:10px;cursor:pointer">
+    </label>
+    <div class="row">
+      <button class="btn" onclick="closeModal()">İptal</button>
+    </div>
+  `);
+  document.getElementById('gradeFile').onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      try {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, {type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+        let added = 0, updated = 0, skipped = 0, notFound = 0;
+        for(const r of rows){
+          if(!r || r.length < 4) continue;
+          if(String(r[0]).toLowerCase().includes('adı') || String(r[0]).toLowerCase().includes('soyad')) continue;
+          const nameStr = String(r[0]).trim().toLowerCase();
+          const ders = String(r[1]).trim();
+          const tarih = String(r[2]).trim();
+          const notRaw = String(r[3]).trim();
+          const teacher = String(r[4]||'').trim() || CURRENT_USER;
+          const notVal = parseFloat(notRaw.replace(',', '.'));
+          if(!nameStr || !ders || !tarih || isNaN(notVal)){ skipped++; continue; }
+          const student = studs.find(s=>fullName(s).toLowerCase() === nameStr);
+          if(!student){ notFound++; continue; }
+          /* Mevcut kayıt var mı? */
+          const existing = DB.records.find(rec=>rec.tarih===tarih && rec.cls===cls && normKey(rec.ders)===normKey(ders));
+          if(existing){
+            existing.entries = existing.entries || {};
+            existing.entries[student.id] = existing.entries[student.id] || { devam:null, arac:null, odev:null, katilim:null, not:null, dusunce:'' };
+            existing.entries[student.id].not = Math.max(0, Math.min(10, notVal));
+            existing.updatedAt = Date.now();
+            await sbUpsertRecord(existing);
+            updated++;
+          } else {
+            const newRec = { id: uid(), cls, ders, teacher, tarih, entries: {}, createdAt: Date.now() };
+            newRec.entries[student.id] = { devam:null, arac:null, odev:null, katilim:null, not: Math.max(0, Math.min(10, notVal)), dusunce:'' };
+            DB.records.push(newRec);
+            await sbUpsertRecord(newRec);
+            added++;
+          }
+        }
+        closeModal();
+        alert(`✅ Not yükleme tamamlandı.\n\nYeni kayıt: ${added}\nGüncellenen: ${updated}\nAtlanan (eksik): ${skipped}\nÖğrenci bulunamadı: ${notFound}`);
+        render();
+      } catch(err) { alert('Dosya okuma hatası: ' + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  };
+}
+
+/* =====================================================================
+   13) AYARLAR
    ===================================================================== */
 function renderSettings(){
   if(!isAdmin(CURRENT_USER)){ app.innerHTML = `<div class="card"><div class="empty">🔒 Yetkiniz yok.</div></div>`; return; }
@@ -3199,7 +3104,7 @@ function renderSettings(){
         </table>
       </div>
       <div class="row" style="margin-top:14px">
-        <input id="hName" placeholder="Tatil Adı" style="max-width:200px">
+        <input id="hName" placeholder="Tatil Adı (ör: Kış Tatili)" style="max-width:200px">
         <input type="date" id="hStart" style="max-width:160px">
         <input type="date" id="hEnd" style="max-width:160px">
         <button class="btn primary" id="hAdd">➕ Tatil Ekle</button>
@@ -3267,7 +3172,7 @@ function renderSettings(){
 }
 
 /* =====================================================================
-   16) MODAL, İNDİRME, YARDIMCILAR
+   14) MODAL, İNDİRME, YARDIMCILAR
    ===================================================================== */
 function showModal(inner){
   const modal = document.getElementById('modalRoot');
@@ -3369,7 +3274,6 @@ document.getElementById('fileShareImport').onchange = e=>{
       });
       (d.schedules||[]).forEach(s=>{ diff.newSchedules.push(s); });
       (d.assessments||[]).forEach(a=>{ if(a.id && !DB.assessments.find(x=>x.id===a.id)) diff.newAssessments.push(a); });
-
       showModal(`
         <div class="modal-head"><h3>📥 Paylaşım Dosyası İçe Aktarma</h3><button class="btn sm" onclick="closeModal()">✖ Kapat</button></div>
         <div class="sub-stats">
@@ -3398,7 +3302,7 @@ document.getElementById('fileShareImport').onchange = e=>{
 };
 
 /* =====================================================================
-   17) ÖĞRENCİ DOSYADAN İÇE AKTARMA
+   15) ÖĞRENCİ DOSYADAN İÇE AKTARMA
    ===================================================================== */
 let importStudents = [];
 function loadSheetJS(cb){
@@ -3480,9 +3384,7 @@ function parseStudentText(text){
   const dataRows = isHeader ? rows.slice(1) : rows;
   return dataRows.map(r=>{
     if(r.length === 0) return null;
-    if(isHeader){
-      return { soyad: map.soyad>=0 ? (r[map.soyad]||'') : '', ad: map.ad>=0 ? (r[map.ad]||'') : '', sinif: map.sinif>=0 ? normalizeClass(r[map.sinif]||'') : '', no: map.no>=0 ? parseInt(r[map.no])||null : null };
-    }
+    if(isHeader){ return { soyad: map.soyad>=0 ? (r[map.soyad]||'') : '', ad: map.ad>=0 ? (r[map.ad]||'') : '', sinif: map.sinif>=0 ? normalizeClass(r[map.sinif]||'') : '', no: map.no>=0 ? parseInt(r[map.no])||null : null }; }
     if(r.length === 1){ const p = r[0].split(/\s+/); return { soyad:p[0]||'', ad:p.slice(1).join(' '), sinif:'', no:null }; }
     if(r.length === 2){ return { soyad:r[0], ad:r[1], sinif:'', no:null }; }
     return { soyad:r[0], ad:r[1], sinif:normalizeClass(r[2]||''), no:null };
@@ -3569,7 +3471,7 @@ function renderImportTable(){
 }
 
 /* =====================================================================
-   18) GİRİŞ SİSTEMİ
+   16) GİRİŞ SİSTEMİ
    ===================================================================== */
 function showLogin(){
   const screen = document.getElementById('loginScreen');
@@ -3706,7 +3608,7 @@ function updateUserBadge(){
 document.getElementById('btnLogout').onclick = logout;
 
 /* =====================================================================
-   19) BAŞLAT
+   17) BAŞLAT
    ===================================================================== */
 (async function init(){
   const screen = document.getElementById('loginScreen');
