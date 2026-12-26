@@ -1470,6 +1470,7 @@ function renderForm(){
         <button class="btn" id="btnAllVar">✅ Tümü Var</button>
         <button class="btn" id="btnClear">🧹 Temizle</button>
         <button class="btn" id="btnReset">↩️ Yeni Form</button>
+        
         <span class="hint" id="fInfo" style="margin-left:auto"></span>
       </div>
     </div>
@@ -2189,6 +2190,7 @@ function renderReports(){
         <button class="btn ok" id="rGradeBtn">⭐ Sadece Not Raporu</button>
         <button class="btn" id="rHistBtn">📊 Not Dağılımı</button>
         <button class="btn" id="rTermBtn">📅 Dönem Karşılaştırma</button>
+        <button class="btn" id="rGradeImportBtn" style="background:#ede9fe;border-color:#7c3aed;color:#7c3aed">📥 Excel'den Not Yükle</button>
         <button class="btn danger" id="rWarnBtn">⚠️ Uyarı Raporu (${allWarn.length})</button>
       </div>
     </div>
@@ -2241,11 +2243,12 @@ function renderReports(){
     </div>
   `;
 
-  document.getElementById('rCls').onchange = e=>{ reportFilter.cls=e.target.value; renderReports(); };
+   document.getElementById('rCls').onchange = e=>{ reportFilter.cls=e.target.value; renderReports(); };
   document.getElementById('rClassBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewClassReport(reportFilter.cls); };
   document.getElementById('rGradeBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewGradeReport(reportFilter.cls); };
   document.getElementById('rHistBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewGradeHistogram(reportFilter.cls); };
   document.getElementById('rTermBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } previewTermComparison(reportFilter.cls); };
+  document.getElementById('rGradeImportBtn').onclick = ()=>{ if(!reportFilter.cls){ alert('Sınıf seçiniz.'); return; } openGradeImport(reportFilter.cls); };
   document.getElementById('rWarnBtn').onclick = previewWarnReport;
   app.querySelectorAll('[data-warn]').forEach(tr=>tr.onclick=()=>openStudentStats(tr.dataset.warn));
 }
